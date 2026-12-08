@@ -113,13 +113,12 @@ function fourcmsAdminGroups(): array
     $groups = [
         [$labels[12], [
             [$lang['nav_categories_edit'], 'categories.php?action=modifycats'],
-            [$lang['nav_categories_add'], 'categories.php?action=addcat'],
             [$lang['nav_images_edit'], 'images.php?action=modifyimages'],
             [$lang['nav_images_add'], 'images.php?action=addimages'],
             [$lang['nav_images_check'], 'checkimages.php?action=checkimages'],
             [$lang['nav_images_thumbnailer'], 'thumbnailer.php?action=checkthumbnails'],
             [$lang['nav_images_resizer'], 'resizer.php?action=selectoptions'],
-        ], 'images', [0 => $lang['nav_categories_main'], 2 => $lang['nav_images_main']]],
+        ], 'images', [0 => $lang['nav_categories_main'], 1 => $lang['nav_images_main']]],
         [$lang['field_keywords'], [[$lang['field_keywords'], 'images.php?action=tags']], 'tags'],
         [$labels[13], [
             [$lang['nav_images_validate'], 'validateimages.php?action=validateimages'],

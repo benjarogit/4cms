@@ -5175,7 +5175,7 @@ def check_dashboard(request, query, site):
             and 'fourcms-dash-quick' in empty and 'id="dashboard-online"' in empty,
             "The ACP dashboard did not render its KPI, chart, quick-access or presence blocks.")
     require("No ratings yet." in empty, "The empty ACP dashboard did not explain the missing ratings.")
-    require(all(f'../admin/{target}' in empty for target in (
+    require(all(f'href="{target}"' in empty or f'href="../admin/{target}"' in empty for target in (
         'categories.php?action=addcat', 'validateimages.php?action=validateimages', 'images.php?action=tags',
         'pages.php', 'homeboxes.php', 'fourcms-admin-maintenance.php', 'settings.php',
         'backup.php?action=modifybackups',
@@ -5188,7 +5188,7 @@ def check_dashboard(request, query, site):
             "The ACP did not provide three theme choices with an early theme initializer.")
     navigation = re.search(r'<nav aria-label="Administration">(.*?)</nav>', empty, re.DOTALL)
     targets = {
-        "home.php", "categories.php?action=modifycats", "categories.php?action=addcat", "images.php?action=modifyimages",
+        "home.php", "categories.php?action=modifycats", "images.php?action=modifyimages",
         "images.php?action=addimages", "validateimages.php?action=validateimages", "checkimages.php?action=checkimages",
         "thumbnailer.php?action=checkthumbnails", "resizer.php?action=selectoptions", "comments.php?action=modifycomments",
         "users.php?action=modifyusers", "users.php?action=addusers", "usergroups.php?action=modifygroups",
@@ -9640,12 +9640,15 @@ def check_categories(request, query, site, web, database, read_only):
         parent_row = inventory_row(beta)
         child_row = inventory_row(child)
         require('without' in parent_row and 'fourcms-category-pending' not in parent_row
-                and 'inactive pending restricted' in child_row and '(Inactive 1)' in child_row
+                and 'inactive pending restricted' in child_row
+                and 'fourcms-category-inactive' in child_row and 'Inactive 1' in child_row
                 and 'Awaiting review 1' in child_row,
                 "Category counts mixed descendants, inactive images or pending uploads.")
+        require('fourcms-category-folder' not in inventory,
+                "The category list still renders the unnecessary folder icon.")
 
         def follow(row, kind):
-            href = re.search(r'<a class="fourcms-category-' + kind + r'" href="([^"]+)"', row)
+            href = re.search(r'<a class="[^"]*\bfourcms-category-' + kind + r'\b[^"]*" href="([^"]+)"', row)
             require(href, "Missing category inventory destination.")
             target = urlsplit(urljoin(route, html.unescape(href[1])))
             status, body, _ = request(target.path + '?' + target.query)

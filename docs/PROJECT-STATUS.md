@@ -20,6 +20,8 @@
 
 **System check.** The ACP page `admin/system-check.php` is implemented with seven read-only groups and text severities; no writes, GET/HEAD only, `no-store`, guest/member isolation and the existing PHP report link. The “System” group now bundles Operations, Backup, Templates and Data; the wider menu structure remains I-90. The `--system-check-only` fixture passes on PHP 8.4.28, 8.5.13 and 8.6.0, and Chromium covers 1440/390/320 px and dark without overflow or page errors. Owner acceptance and a manual screen-reader pass remain open. [Evidence](../.local/evidence/system-check-2026-12-08.log) · [Issue #9](https://github.com/benjarogit/4cms/issues/9)
 
+**Category polish.** The category list removes the decorative folder icon, uses denser rows, separate inactive/pending chips, child counts and a descendant tint while dragging a parent. The editor moves the hit counter into placement, aligns the top cards, uses three permission columns on wide screens and keeps the footer right-aligned. `--categories-only` passes on PHP 8.5.13; Chromium covers 1440/390/320. The duplicate sidebar add entry is removed; the page-header add action remains. Owner acceptance and I-90 remain open. [Evidence](../.local/evidence/category-backend-polish-2026-12-08.log)
+
 ## Delivered locally
 
 ### Reference comparison in the WoltLab ACP

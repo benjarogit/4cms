@@ -81,6 +81,8 @@ function fourcmsCategoryViewLabels(): array
             'copy_gallery_manually' => 'Kopiere den Galerielink manuell.',
             'saved_album' => 'Album öffnen', 'saved_gallery' => 'Gespeichertes Album öffnen (neuer Tab)',
             'details' => 'Name und Beschreibung', 'placement' => 'Platz im Kategoriebaum',
+            'hits_hint' => 'Wird bei der öffentlichen Ansicht gezählt; der Wert lässt sich hier korrigieren.',
+            'subcategory' => 'Unterkategorie',
         ],
         'spanish' => [
             'more' => 'Mostrar más',
@@ -154,6 +156,8 @@ function fourcmsCategoryViewLabels(): array
             'copy_gallery_manually' => 'Copia el enlace de la galería manualmente.',
             'saved_album' => 'Abrir álbum', 'saved_gallery' => 'Abrir álbum guardado (nueva pestaña)',
             'details' => 'Nombre y descripción', 'placement' => 'Ubicación en la jerarquía',
+            'hits_hint' => 'Se cuenta en la vista pública; el valor puede corregirse aquí.',
+            'subcategory' => 'Subcategoría',
         ],
         default => [
             'more' => 'Show more',
@@ -227,6 +231,8 @@ function fourcmsCategoryViewLabels(): array
             'copy_gallery_manually' => 'Copy the gallery link manually.',
             'saved_album' => 'Open album', 'saved_gallery' => 'Open album (saved version, new tab)',
             'details' => 'Name and description', 'placement' => 'Placement in category tree',
+            'hits_hint' => 'Counted on the public view; the value can be corrected here.',
+            'subcategory' => 'Subcategory',
         ],
     };
 }
@@ -594,10 +600,6 @@ function fourcmsCategoryRenderTree(
             data-view-rule="<?= (int) $row['auth_viewcat'] ?>" data-view-level="<?= $visibility ?>"
             data-target-revision="<?= fourcmsCategoryTargetRevision($rows, $children, $id) ?>"<?php endif; ?>>
             <div class="fourcms-category-row">
-                <svg class="fourcms-category-folder" width="19" height="19" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
-                </svg>
                 <div class="fourcms-category-info">
                     <a class="fourcms-category-name"<?= $showReceipt ? ' id="category-name-' . $id . '"' : '' ?> href="<?= fourcmsCategoryHref('categories.php?action=editcat' . $query) ?>"><?= $escape($name) ?></a>
                     <span class="fourcms-category-id">#<?= $id ?></span>
@@ -608,14 +610,22 @@ function fourcmsCategoryRenderTree(
                             <span class="fourcms-category-inherited"><?= $escape($labels['view_inherited']) ?></span>
                         <?php endif; ?>
                     </span>
+                    <?php if (($childCount = count($children[$id] ?? [])) > 0): ?>
+                        <span class="fourcms-category-subcount"><?= $childCount ?> <?= $escape($childCount === 1 ? $labels['subcategory'] : $lang['sub_categories']) ?></span>
+                    <?php endif; ?>
                     <div class="fourcms-category-inventory">
                         <a class="fourcms-category-count" href="<?= fourcmsCategoryHref('images.php?action=findimages' . $query) ?>">
                             <strong><?= $total ?></strong> <span><?= $escape($lang[$total === 1 ? 'image' : 'images']) ?></span>
-                            <?php if ($inactive): ?><span>(<?= $escape($labels['inactive']) ?> <?= $inactive ?>)</span><?php endif; ?>
                             <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
                         </a>
+                        <?php if ($inactive): ?>
+                            <span class="fourcms-category-state fourcms-category-inactive">
+                                <?= $escape($labels['inactive']) ?> <?= $inactive ?>
+                                <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
+                            </span>
+                        <?php endif; ?>
                         <?php if ($pendingCount): ?>
-                            <a class="fourcms-category-pending" href="<?= fourcmsCategoryHref('validateimages.php?action=validateimages' . $query) ?>">
+                            <a class="fourcms-category-state fourcms-category-pending" href="<?= fourcmsCategoryHref('validateimages.php?action=validateimages' . $query) ?>">
                                 <?= $escape($labels['awaiting']) ?> <?= $pendingCount ?>
                                 <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
                             </a>
@@ -915,6 +925,9 @@ function fourcmsCategoryForm(
                     <?php
                     fourcmsCategoryField('cat_parent_id', 'select', $lang['field_parent'], (string) $values['cat_parent_id'], $errors, $parents, parentRows: $rows);
                     fourcmsCategoryField('cat_position', 'select', $lang['cat_order'], (string) $values['cat_position'], $errors, $positions, $labels['position']);
+                    if ($editing) {
+                        fourcmsCategoryField('cat_hits', 'number', $lang['field_hits'], (string) $values['cat_hits'], $errors, hint: $labels['hits_hint']);
+                    }
                     ?>
                 </div>
             </section>
@@ -978,11 +991,6 @@ function fourcmsCategoryForm(
                 </div>
             </section>
             <div class="fourcms-category-footer">
-                <?php if ($editing): ?>
-                    <div class="fourcms-category-hits">
-                        <?php fourcmsCategoryField('cat_hits', 'number', $lang['field_hits'], (string) $values['cat_hits'], $errors); ?>
-                    </div>
-                <?php endif; ?>
                 <a class="btn" href="<?= fourcmsCategoryHref(fourcmsCategoryOutlineRoute($returnId)) ?>"><?= $escape($labels['cancel']) ?></a>
                 <button class="btn btn-primary" type="submit"<?= $conflict ? ' disabled' : '' ?>><?= $escape($editing ? $lang['save_changes'] : $lang['nav_categories_add']) ?></button>
             </div>

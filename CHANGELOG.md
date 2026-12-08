@@ -6,6 +6,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 ## Unreleased
 
+### Finish the category backend polish
+
+The category list now uses the available width instead of reserving space for a folder icon: the decorative folder glyph is removed, rows are denser, and the drag handle starts the row. Visibility stays visible as a badge; inactive images and pending approvals are separate chips instead of being mixed into the image count, and parent rows name their child count. Dragging a parent tints all descendant rows and adds a left accent so it is clear what moves with it. The editor places the hit counter in the placement card, aligns the name and placement cards at the top, uses three permission columns on wide screens and keeps the action row right-aligned. The duplicate “Add categories” sidebar entry is removed; the page-header add action remains.
+
+Validation: the `--categories-only` fixture passes on PHP 8.5.13 after updating its inventory selectors; it now also asserts that the folder icon is gone. Chromium covered the list and editor at 1440, 390 and 320 px without horizontal overflow or page errors; the editor permission grid resolves to three columns at 1440 and one column at 390/320. A rendered drag state confirms the descendant tint. WoltLab 6.3 source confirms the node-tree handle, the page-header add action and the general/position/permissions grouping; 4cms keeps its own markup and visibility preview. Owner acceptance and the remaining duplicate add entry/menu work (I-90) remain open.
+
+Upgrade impact: none; only ACP markup, CSS and the category fixture change. No schema or category data is touched.
+
 ### Add a read-only, grouped system check
 
 The ACP now has a "System check" page with seven read-only groups: PHP runtime, PHP extensions, database, directories, cache, web/HTTPS and file state. Each row carries a value, a short explanation and a text status (ready, notice, attention, critical); the overall state summarises the counts. The page checks PHP 8.4+, memory, upload limits, required and optional extensions, GD formats, database version/charset/collation/engine/tables/size, media and temporary directories, cache and OPcache, HTTPS and session cookies, configuration permissions, core files and the installed 4images version. It changes nothing, accepts only GET/HEAD, sends `no-store`, and keeps the existing protected PHP report as a separate link. The former “System tools” group is now “System” with subheadings for Operations (maintenance, system check, PHP report), Backup, Templates and Data.

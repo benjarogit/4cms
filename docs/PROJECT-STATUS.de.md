@@ -20,6 +20,8 @@
 
 **Systemprüfung.** Die ACP-Seite `admin/system-check.php` ist mit sieben lesenden Gruppen und Textschweregraden umgesetzt; keine Schreibzugriffe, nur GET/HEAD, `no-store`, Gast-/Mitgliederisolation und der bestehende PHP-Berichtslink. Die Gruppe „System“ bündelt jetzt Betrieb, Sicherung, Vorlagen und Daten; die weitergehende Menüstruktur bleibt I-90. Das `--system-check-only`-Fixture besteht auf PHP 8.4.28, 8.5.13 und 8.6.0; Chromium deckt 1440/390/320 Pixel und Dunkel ohne Überlauf oder Seitenfehler ab. Eigentümerabnahme und ein manueller Screenreader-Durchgang bleiben offen. [Nachweis](../.local/evidence/system-check-2026-12-08.log) · [Issue #9](https://github.com/benjarogit/4cms/issues/9)
 
+**Kategorien-Feinschliff.** Die Kategorienliste entfernt das dekorative Ordner-Icon, nutzt dichtere Zeilen, getrennte Inaktiv-/Freigabe-Chips, Unterkategorie-Zähler und eine Tönung der Unterzeilen beim Ziehen einer Hauptkategorie. Der Editor legt den Aufrufzähler in die Platzierung, richtet die oberen Karten aus, nutzt auf breiten Bildschirmen drei Berechtigungsspalten und hält den Fuß rechtsbündig. `--categories-only` besteht auf PHP 8.5.13; Chromium deckt 1440/390/320 ab. Der doppelte Sidebar-Hinzufügen-Eintrag entfällt; die Aktion im Seitenkopf bleibt. Eigentümerabnahme und I-90 bleiben offen. [Nachweis](../.local/evidence/category-backend-polish-2026-12-08.log)
+
 ## Lokal umgesetzt
 
 ### Referenzvergleich im WoltLab-ACP

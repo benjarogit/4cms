@@ -6,6 +6,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 ## Unveröffentlicht
 
+### Optischen Feinschliff der Kategorienverwaltung abschließen
+
+Die Kategorienliste nutzt jetzt die verfügbare Breite, statt Platz für ein Ordnersymbol zu reservieren: Das dekorative Ordner-Icon ist entfernt, die Zeilen sind dichter und der Ziehgriff beginnt die Zeile. Die Sichtbarkeit bleibt als Badge sichtbar; inaktive Bilder und offene Freigaben stehen als eigene Chips statt im Bildzähler, und übergeordnete Zeilen nennen die Zahl ihrer Unterkategorien. Beim Ziehen einer Hauptkategorie werden alle Unterzeilen getönt und mit einer linken Akzentlinie markiert, damit klar ist, was mitwandert. Der Editor legt den Aufrufzähler in die Platzierungskarte, richtet Namens- und Platzierungskarte oben aus, nutzt auf breiten Bildschirmen drei Berechtigungsspalten und hält die Aktionszeile rechtsbündig. Der doppelte Sidebar-Eintrag „Kategorien hinzufügen“ entfällt; die Hinzufügen-Aktion im Seitenkopf bleibt.
+
+Prüfung: Das `--categories-only`-Fixture besteht auf PHP 8.5.13 nach der Anpassung seiner Inventar-Selektoren; es prüft jetzt auch, dass das Ordner-Icon fehlt. Chromium deckte Liste und Editor bei 1440, 390 und 320 Pixeln ohne horizontalen Überlauf oder Seitenfehler ab; das Berechtigungsraster löst bei 1440 drei Spalten und bei 390/320 eine Spalte auf. Ein gerenderter Ziehzustand bestätigt die Tönung der Unterzeilen. WoltLab 6.3 bestätigt in der Quelle den Node-Tree-Griff, die Hinzufügen-Aktion im Seitenkopf und die Gruppierung Allgemein/Position/Berechtigungen; 4cms behält eigenes Markup und die Sichtbarkeitsvorschau. Eigentümerabnahme sowie der verbleibende doppelte Hinzufügen-Eintrag und die Menüarbeit (I-90) bleiben offen.
+
+Upgrade-Wirkung: keine; nur ACP-Markup, CSS und das Kategorien-Fixture ändern sich. Schema und Kategoriedaten bleiben unberührt.
+
 ### Lesende, gruppierte Systemprüfung hinzufügen
 
 Das ACP hat jetzt eine Seite „Systemprüfung“ mit sieben lesenden Gruppen: PHP-Laufzeit, PHP-Erweiterungen, Datenbank, Verzeichnisse, Cache, Web/HTTPS und Dateistand. Jede Zeile trägt einen Wert, eine kurze Erklärung und einen Textstatus (Bereit, Hinweis, Aufmerksamkeit, Kritisch); der Gesamtstatus fasst die Zähler zusammen. Geprüft werden PHP 8.4+, Speicher, Uploadgrenzen, benötigte und optionale Erweiterungen, GD-Formate, Datenbankversion/Zeichensatz/Collation/Engine/Tabellen/Größe, Medien- und temporäre Verzeichnisse, Cache und OPcache, HTTPS und Sitzungscookies, Konfigurationsrechte, Kerndateien und die installierte 4images-Version. Die Seite ändert nichts, akzeptiert nur GET/HEAD, sendet `no-store` und behält den bestehenden geschützten PHP-Bericht als separaten Link. Die frühere Gruppe „Systemwerkzeuge“ heißt jetzt „System“ mit Unterteilungen für Betrieb (Wartung, Systemprüfung, PHP-Bericht), Sicherung, Vorlagen und Daten.
