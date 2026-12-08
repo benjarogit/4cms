@@ -8,6 +8,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### ACP-Übersicht als verlinktes Administrationsdashboard
+
+Die Übersicht verbindet jetzt Betriebszahlen mit aktuellen Vorgängen und Systemdaten: Kategorien, Bilder, offene Uploads, Kommentare, Benutzer, Tags und Seiten sind direkte Links; die neuesten Medien, Mitglieder und Kommentare öffnen ihre ACP-Editoren; die Systemkarte zeigt PHP-, Datenbank- und Webserver-Version, Speicher-/Upload-/POST-Limits, Cache-Größe und direkte Aktionen für Medien, Kategorien, Freigaben, Wartung, Seiten, Boxen, Tags, Einstellungen und Sicherung. Speicher-, Online- und Ranglistenbereiche bleiben erhalten.
+
+Das Layout nutzt drei responsive Aktivitätsspalten und einen zweispaltigen System-/Schnellaktionsbereich, angelehnt an WoltLabs Systeminformations-Dashboard und CrozzTubes KPI-/Schnellaktionsstruktur, ohne deren Code oder Gestaltung zu übernehmen. Fehlende Pages- oder optionale Tabellen werden als Null gezählt statt SQL-Fehler auszugeben. Ein versionierter Stylesheet-Link verhindert, dass ein älterer Dashboard-Cache die neuen Bereiche verdeckt.
+
+Prüfung: Das Pages-Fixture bestand auf PHP 8.5.13 und prüft nun die Dashboard-Bereiche sowie das Fehlen von DB-Fehlern; der laufende deutsche ACP lieferte HTTP 200 mit sieben verlinkten Zählern, fünf neuesten Medien, Mitglieder-/Kommentarlisten, sieben Systemwerten und neun Schnellaktionen; keine Konsolen- oder PHP-Fehler. Mobiler Dashboard-Umbruch und Screenreader-Pass bleiben offen.
+
 ### Redaktionelle Verwaltung für Pages, Sprachen und Boxtitel vervollständigen
 
 Die Pages-Liste unterstützt jetzt direktes Aktivieren/Deaktivieren sowie Löschen mit eigenem Bestätigungsschritt. Beide Aktionen nutzen den gespeicherten Änderungszeitpunkt als Compare-and-Set-Schutz, damit eine veraltete Liste keine zwischenzeitlich geänderte Seite überschreibt oder entfernt. Aktivieren verlangt weiterhin sichtbaren Text in beiden Sprachen; Löschen funktioniert auch ohne `ext-dom`. Jede Zeile behält Bearbeiten, öffentliche Vorschau und die neuen Status-/Löschaktionen.

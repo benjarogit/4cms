@@ -6,6 +6,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 ## Unreleased
 
+### Turn the ACP overview into a linked administration dashboard
+
+The overview now combines operational counts with recent activity and system data: categories, images, pending uploads, comments, users, tags and Pages are direct links; the latest media, members and comments open their ACP editors; the system card shows PHP, database and web-server versions, memory/upload/POST limits, cache size and direct actions for adding media or categories, reviewing approvals, maintenance, Pages, boxes, tags, settings and backup. The existing storage, online and ranking panels remain.
+
+The layout uses three responsive activity columns and a two-column system/quick-action area, following WoltLab’s system-information dashboard and CrozzTube’s KPI/quick-action structure without copying their code or visuals. Missing Pages or optional tables are counted as zero instead of producing SQL errors. A versioned stylesheet link prevents an older cached dashboard layout from hiding the new sections.
+
+Validation: the fresh Pages fixture passed on PHP 8.5.13 and now asserts the dashboard sections and the absence of DB errors; the live German ACP returned HTTP 200 with seven linked counts, five latest media, latest member/comment lists, seven system values and nine quick actions; no console or PHP errors. Mobile dashboard reflow and a screen-reader pass remain open.
+
 ### Complete editorial controls for Pages, languages and box titles
 
 The Pages list now supports direct activation and deactivation plus deletion with a separate confirmation step. Both actions use the stored update time as a compare-and-set guard, so a stale list cannot overwrite or remove a page changed in another tab. Activation still requires visible text in both languages; deletion is available without `ext-dom`. Every row keeps Edit, public preview and the new status/delete controls.

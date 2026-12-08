@@ -10986,6 +10986,11 @@ def check_pages_language(request, query, web, apache_rewrite=False):
                 "The Pages manager did not delete the confirmed record.")
         page_id = None
 
+        status, dashboard, _ = request("/admin/home.php", jar=admin_jar)
+        require(status == 200 and "fourcms-dashboard-actions" in dashboard
+                and "dashboard-latest-media" in dashboard and "dashboard-system" in dashboard
+                and "DB Error" not in dashboard,
+                "The administration overview did not render its linked statistics and system sections.")
         status, catalog, _ = request("/admin/languages.php", jar=admin_jar)
         catalog_checks = [
             status == 200, ("English" in catalog or "Englisch" in catalog),
