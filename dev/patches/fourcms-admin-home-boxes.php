@@ -11,6 +11,7 @@ $copy = match ($config['language_dir'] ?? '') {
     'deutsch' => [
         'title' => 'Startseiten-Boxen', 'intro' => 'Inhaltsbausteine für die Startseite. Position und Reihenfolge bestimmen den Platz zwischen den Bereichen; deaktivierte oder leere Boxen werden ausgeblendet.',
         'add' => 'Box hinzufügen', 'seed' => 'Standardboxen anlegen', 'edit' => 'Box bearbeiten', 'name' => 'Name', 'controller' => 'Inhalt',
+        'name_en' => 'Name (Englisch)', 'name_de' => 'Name (Deutsch)', 'name_required' => 'Gib mindestens einen Namen an.',
         'controller_categories' => 'Bilder aus ausgewählten Kategorien', 'position' => 'Position', 'order' => 'Reihenfolge',
         'limit' => 'Bilder', 'categories' => 'Kategorien', 'disabled' => 'Box ist deaktiviert', 'save' => 'Speichern',
         'cancel' => 'Abbrechen', 'delete' => 'Löschen', 'delete_confirm' => 'Box löschen?', 'delete_hint' => 'Die Box wird entfernt; Bilder und Kategorien bleiben erhalten.',
@@ -23,6 +24,7 @@ $copy = match ($config['language_dir'] ?? '') {
     'spanish' => [
         'title' => 'Cajas de la portada', 'intro' => 'Bloques de contenido para la portada. La posición y el orden determinan su lugar; las cajas desactivadas o vacías se ocultan.',
         'add' => 'Añadir caja', 'seed' => 'Crear cajas estándar', 'edit' => 'Editar caja', 'name' => 'Nombre', 'controller' => 'Contenido',
+        'name_en' => 'Nombre (inglés)', 'name_de' => 'Nombre (alemán)', 'name_required' => 'Introduce al menos un nombre.',
         'controller_categories' => 'Imágenes de categorías seleccionadas', 'position' => 'Posición', 'order' => 'Orden',
         'limit' => 'Imágenes', 'categories' => 'Categorías', 'disabled' => 'La caja está desactivada', 'save' => 'Guardar',
         'cancel' => 'Cancelar', 'delete' => 'Eliminar', 'delete_confirm' => '¿Eliminar la caja?', 'delete_hint' => 'La caja se elimina; las imágenes y categorías se conservan.',
@@ -35,6 +37,7 @@ $copy = match ($config['language_dir'] ?? '') {
     default => [
         'title' => 'Home page boxes', 'intro' => 'Content blocks for the home page. Position and order decide their place; disabled or empty boxes are hidden.',
         'add' => 'Add box', 'seed' => 'Create standard boxes', 'edit' => 'Edit box', 'name' => 'Name', 'controller' => 'Content',
+        'name_en' => 'Name (English)', 'name_de' => 'Name (German)', 'name_required' => 'Enter at least one name.',
         'controller_categories' => 'Images from selected categories', 'position' => 'Position', 'order' => 'Order',
         'limit' => 'Images', 'categories' => 'Categories', 'disabled' => 'Box is disabled', 'save' => 'Save',
         'cancel' => 'Cancel', 'delete' => 'Delete', 'delete_confirm' => 'Delete box?', 'delete_hint' => 'The box is removed; images and categories stay.',
@@ -67,9 +70,17 @@ function fourcmsHomeBoxForm(array $box, array $choices, array $copy, array $type
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="box_id" value="<?= (int) ($box['box_id'] ?? 0) ?>">
             <?= csrf_form_input() ?>
-            <label class="form-label" for="box-name"><?= $e($copy['name']) ?>
-                <input class="form-control" id="box-name" name="box_name" required maxlength="190" value="<?= $e(fourcmsHomeBoxInput($box, 'box_name')) ?>">
-            </label>
+            <div class="row g-3">
+                <label class="form-label col-md-6" for="box-name-en"><?= $e($copy['name_en']) ?>
+                    <input class="form-control" id="box-name-en" name="box_name_en" maxlength="190"
+                        value="<?= $e(fourcmsHomeBoxInput($box, 'box_name_en', fourcmsHomeBoxInput($box, 'box_name'))) ?>">
+                </label>
+                <label class="form-label col-md-6" for="box-name-de"><?= $e($copy['name_de']) ?>
+                    <input class="form-control" id="box-name-de" name="box_name_de" maxlength="190"
+                        value="<?= $e(fourcmsHomeBoxInput($box, 'box_name_de', fourcmsHomeBoxInput($box, 'box_name'))) ?>">
+                </label>
+            </div>
+            <p class="form-hint"><?= $e($copy['name_required']) ?></p>
             <label class="form-label" for="box-controller"><?= $e($copy['controller']) ?>
                 <select class="form-select" id="box-controller" name="box_controller" data-box-controller>
                     <?php foreach ($types as $value => $label): ?>
@@ -131,7 +142,8 @@ if ($method === 'POST') {
     $postAction = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
     if ($postAction === 'save') {
         $values = [
-            'box_name' => trim(fourcmsHomeBoxInput($_POST, 'box_name')),
+            'box_name_en' => trim(fourcmsHomeBoxInput($_POST, 'box_name_en')),
+            'box_name_de' => trim(fourcmsHomeBoxInput($_POST, 'box_name_de')),
             'box_controller' => fourcmsHomeBoxInput($_POST, 'box_controller'),
             'box_position' => (int) fourcmsHomeBoxInput($_POST, 'box_position', '2'),
             'box_order' => (int) fourcmsHomeBoxInput($_POST, 'box_order', '10'),
@@ -144,9 +156,12 @@ if ($method === 'POST') {
                 $categoryIds[] = (int) $value;
             }
         }
-        $nameLength = function_exists('mb_strlen') ? mb_strlen($values['box_name'])
-            : (int) preg_match_all('/./us', $values['box_name']);
-        $valid = $values['box_name'] !== '' && $nameLength <= 190
+        $values['box_name'] = $values['box_name_en'] !== '' ? $values['box_name_en'] : $values['box_name_de'];
+        $nameLength = static function (string $value): int {
+            return function_exists('mb_strlen') ? mb_strlen($value) : (int) preg_match_all('/./us', $value);
+        };
+        $valid = ($values['box_name_en'] !== '' || $values['box_name_de'] !== '')
+            && $nameLength($values['box_name_en']) <= 190 && $nameLength($values['box_name_de']) <= 190
             && array_key_exists($values['box_controller'], $types)
             && $values['box_position'] >= 1 && $values['box_position'] <= 5
             && $values['box_order'] >= 0 && $values['box_order'] <= 9999
@@ -158,16 +173,18 @@ if ($method === 'POST') {
         } else {
             $csv = implode(',', array_values(array_unique($categoryIds)));
             if ($id > 0) {
-                fourcmsHomeBoxQuery('UPDATE ' . fourcmsHomeBoxTable() . ' SET box_name=?, box_controller=?, box_position=?,'
-                    . ' box_order=?, box_disabled=?, box_categories=?, box_limit=? WHERE box_id=?',
-                    [$values['box_name'], $values['box_controller'], $values['box_position'], $values['box_order'],
-                        $values['box_disabled'], $csv, $values['box_limit'], $id]);
+                fourcmsHomeBoxQuery('UPDATE ' . fourcmsHomeBoxTable() . ' SET box_name=?, box_name_en=?, box_name_de=?,'
+                    . ' box_controller=?, box_position=?, box_order=?, box_disabled=?, box_categories=?, box_limit=? WHERE box_id=?',
+                    [$values['box_name'], $values['box_name_en'], $values['box_name_de'], $values['box_controller'],
+                        $values['box_position'], $values['box_order'], $values['box_disabled'], $csv,
+                        $values['box_limit'], $id]);
             } else {
                 fourcmsHomeBoxQuery('INSERT INTO ' . fourcmsHomeBoxTable()
-                    . ' (box_name, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
-                    . ' VALUES (?, ?, ?, ?, ?, ?, ?)',
-                    [$values['box_name'], $values['box_controller'], $values['box_position'], $values['box_order'],
-                        $values['box_disabled'], $csv, $values['box_limit']]);
+                    . ' (box_name, box_name_en, box_name_de, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
+                    . ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$values['box_name'], $values['box_name_en'], $values['box_name_de'], $values['box_controller'],
+                        $values['box_position'], $values['box_order'], $values['box_disabled'], $csv,
+                        $values['box_limit']]);
             }
             fourcmsHomeBoxClearCache();
             header('Location: ' . $site_sess->url(ROOT_PATH . 'admin/homeboxes.php?done=saved'), true, 303);
@@ -175,13 +192,15 @@ if ($method === 'POST') {
         }
         $action = $id > 0 ? 'edit' : 'add';
     } elseif ($postAction === 'seed_standard') {
+        $seedEn = fourcmsHomeBoxTypeLabels('english');
+        $seedDe = fourcmsHomeBoxTypeLabels('deutsch');
         foreach ([['slider', 1, 10], ['popular', 2, 10], ['latest', 3, 10], ['random', 2, 20], ['categories', 4, 10], ['account', 5, 10]] as [$type, $position, $order]) {
             $existing = fourcmsHomeBoxQuery('SELECT COUNT(*) FROM ' . fourcmsHomeBoxTable() . ' WHERE box_controller=?', [$type]);
             if ((int) ($existing->fetch_row()[0] ?? 0) === 0) {
                 fourcmsHomeBoxQuery('INSERT INTO ' . fourcmsHomeBoxTable()
-                    . ' (box_name, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
-                    . ' VALUES (?, ?, ?, ?, 1, \'\', 8)',
-                    [$types[$type], $type, $position, $order]);
+                    . ' (box_name, box_name_en, box_name_de, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
+                    . ' VALUES (?, ?, ?, ?, ?, ?, 1, \'\', 8)',
+                    [$types[$type], $seedEn[$type], $seedDe[$type], $type, $position, $order]);
             }
         }
         fourcmsHomeBoxClearCache();
@@ -240,7 +259,7 @@ show_admin_header('<link rel="stylesheet" href="' . fourcmsAdminEscape(ROOT_PATH
         <?php else: ?>
             <h2 class="h3"><?= $escape($copy['delete_confirm']) ?></h2>
             <p><?= $escape($copy['delete_hint']) ?></p>
-            <p><strong><?= $escape($target['box_name']) ?></strong></p>
+            <p><strong><?= $escape(fourcmsHomeBoxDisplayName($target, (string) ($config['language_dir'] ?? ''))) ?></strong></p>
             <form method="post" action="homeboxes.php" class="d-flex gap-2">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="box_id" value="<?= (int) $target['box_id'] ?>">
@@ -282,7 +301,11 @@ show_admin_header('<link rel="stylesheet" href="' . fourcmsAdminEscape(ROOT_PATH
                         <?php foreach ($rows as $row): ?>
                             <tr>
                                 <td class="fourcms-acp-cell-primary" data-label="<?= $escape($copy['name']) ?>">
-                                    <strong><?= $escape($row['box_name']) ?></strong>
+                                    <strong><?= $escape(fourcmsHomeBoxDisplayName($row, (string) ($config['language_dir'] ?? ''))) ?></strong>
+                                    <?php $secondaryName = trim((string) ($row[($config['language_dir'] ?? '') === 'deutsch' ? 'box_name_en' : 'box_name_de'] ?? '')); ?>
+                                    <?php if ($secondaryName !== '' && $secondaryName !== fourcmsHomeBoxDisplayName($row, (string) ($config['language_dir'] ?? ''))): ?>
+                                        <span class="d-block text-secondary small"><?= $escape($secondaryName) ?></span>
+                                    <?php endif; ?>
                                     <span class="fourcms-acp-cell-id">#<?= (int) $row['box_id'] ?></span>
                                 </td>
                                 <td data-label="<?= $escape($copy['controller']) ?>">
@@ -299,7 +322,7 @@ show_admin_header('<link rel="stylesheet" href="' . fourcmsAdminEscape(ROOT_PATH
                                         <?= csrf_form_input() ?>
                                         <input class="form-check-input m-0" type="checkbox" role="switch" id="box-state-<?= (int) $row['box_id'] ?>"
                                             <?= (int) $row['box_disabled'] === 1 ? '' : 'checked' ?>
-                                            aria-label="<?= $escape(($row['box_name']) . ' · ' . ((int) $row['box_disabled'] === 1 ? $copy['enabled'] : $copy['disabled_state'])) ?>"
+                                            aria-label="<?= $escape(fourcmsHomeBoxDisplayName($row, (string) ($config['language_dir'] ?? '')) . ' · ' . ((int) $row['box_disabled'] === 1 ? $copy['disabled_state'] : $copy['enabled'])) ?>"
                                             onchange="this.form.submit()">
                                         <label class="form-check-label text-nowrap" for="box-state-<?= (int) $row['box_id'] ?>"><?= $escape((int) $row['box_disabled'] === 1 ? $copy['disabled_state'] : $copy['enabled']) ?></label>
                                         <noscript><button class="btn btn-sm" type="submit"><?= $escape($copy['save']) ?></button></noscript>

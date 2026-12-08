@@ -262,6 +262,34 @@ function fourcmsPageSave(array $values, ?int $pageId, ?int $expectedUpdatedAt): 
     return $pageId;
 }
 
+function fourcmsPageSetActive(int $pageId, int $active, ?int $expectedUpdatedAt): bool
+{
+    global $site_db;
+    if ($expectedUpdatedAt === null || !in_array($active, [0, 1], true)) {
+        return false;
+    }
+    $now = max(time(), $expectedUpdatedAt + 1);
+    $site_db->connection->execute_query(
+        'UPDATE ' . fourcmsPagesTable()
+            . ' SET page_active = ?, page_updated_at = ? WHERE page_id = ? AND page_updated_at = ?',
+        [$active, $now, $pageId, $expectedUpdatedAt]
+    );
+    return $site_db->connection->affected_rows === 1;
+}
+
+function fourcmsPageDelete(int $pageId, ?int $expectedUpdatedAt): bool
+{
+    global $site_db;
+    if ($expectedUpdatedAt === null) {
+        return false;
+    }
+    $site_db->connection->execute_query(
+        'DELETE FROM ' . fourcmsPagesTable() . ' WHERE page_id = ? AND page_updated_at = ?',
+        [$pageId, $expectedUpdatedAt]
+    );
+    return $site_db->connection->affected_rows === 1;
+}
+
 function fourcmsPagesList(): array
 {
     global $site_db;

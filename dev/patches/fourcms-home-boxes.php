@@ -18,15 +18,18 @@ function fourcmsHomeBoxQuery(string $sql, array $params = []): mysqli_result|boo
 
 function fourcmsHomeBoxSchema(): void
 {
-    global $config;
+    global $config, $table_prefix;
     static $ready = false;
-    if ($ready || (($config['fourcms_home_boxes'] ?? '') === '1')) {
+    $schemaVersion = (int) ($config['fourcms_home_boxes_schema'] ?? 0);
+    if ($ready || (($config['fourcms_home_boxes'] ?? '') === '1' && $schemaVersion >= 2)) {
         $ready = true;
         return;
     }
     fourcmsHomeBoxQuery('CREATE TABLE IF NOT EXISTS ' . fourcmsHomeBoxTable() . ' ('
         . 'box_id INT UNSIGNED NOT NULL AUTO_INCREMENT,'
         . 'box_name VARCHAR(190) NOT NULL,'
+        . 'box_name_en VARCHAR(190) NOT NULL DEFAULT \'\','
+        . 'box_name_de VARCHAR(190) NOT NULL DEFAULT \'\','
         . 'box_controller VARCHAR(40) NOT NULL DEFAULT \'selected\','
         . 'box_position TINYINT UNSIGNED NOT NULL DEFAULT 2,'
         . 'box_order INT UNSIGNED NOT NULL DEFAULT 10,'
@@ -34,6 +37,31 @@ function fourcmsHomeBoxSchema(): void
         . 'box_categories TEXT NOT NULL,'
         . 'box_limit SMALLINT UNSIGNED NOT NULL DEFAULT 8,'
         . 'PRIMARY KEY (box_id)) DEFAULT CHARSET=utf8mb4');
+    $tableName = (string) $table_prefix . 'fourcms_home_boxes';
+    $existingColumns = [];
+    $columnResult = fourcmsHomeBoxQuery(
+        'SELECT COLUMN_NAME FROM information_schema.COLUMNS'
+            . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?'
+            . " AND COLUMN_NAME IN ('box_name_en','box_name_de')",
+        [$tableName]
+    );
+    foreach ($columnResult->fetch_all(MYSQLI_ASSOC) as $columnRow) {
+        $existingColumns[(string) $columnRow['COLUMN_NAME']] = true;
+    }
+    foreach (['box_name_en', 'box_name_de'] as $column) {
+        if (!isset($existingColumns[$column])) {
+            fourcmsHomeBoxQuery('ALTER TABLE ' . fourcmsHomeBoxTable()
+                . ' ADD COLUMN ' . $column . ' VARCHAR(190) NOT NULL DEFAULT \'\'');
+        }
+    }
+    fourcmsHomeBoxQuery('UPDATE ' . fourcmsHomeBoxTable() . " SET box_name_en = box_name WHERE box_name_en = ''");
+    $defaultNamesEn = fourcmsHomeBoxTypeLabels('english');
+    $defaultNamesDe = fourcmsHomeBoxTypeLabels('deutsch');
+    foreach ($defaultNamesEn as $type => $defaultName) {
+        fourcmsHomeBoxQuery('UPDATE ' . fourcmsHomeBoxTable() . " SET box_name_de = ? WHERE box_name_de = ''"
+            . ' AND box_controller = ? AND box_name = ?', [$defaultNamesDe[$type] ?? $defaultName, $type, $defaultName]);
+    }
+
     $legacy = fourcmsHomeBoxQuery('SELECT setting_name, setting_value FROM ' . SETTINGS_TABLE
         . " WHERE setting_name IN ('home_box_title','home_box_categories','home_box_order')");
     $values = [];
@@ -52,19 +80,23 @@ function fourcmsHomeBoxSchema(): void
             };
         }
         fourcmsHomeBoxQuery('INSERT INTO ' . fourcmsHomeBoxTable()
-            . ' (box_name, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
-            . ' VALUES (?, ?, ?, 10, ?, ?, 8)', [$name, 'selected', $position, 0,
+            . ' (box_name, box_name_en, box_name_de, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
+            . ' VALUES (?, ?, ?, ?, ?, 10, ?, ?, 8)', [$name, $name, $name, 'selected', $position, 0,
                 $values['home_box_categories']]);
     } elseif ($boxCount === 0) {
+        $typesEn = fourcmsHomeBoxTypeLabels('english');
+        $typesDe = fourcmsHomeBoxTypeLabels('deutsch');
         $types = fourcmsHomeBoxTypeLabels((string) ($config['language_dir'] ?? ''));
         foreach ([['popular', 2, 10, 0], ['latest', 3, 10, 0], ['categories', 4, 10, 0],
             ['slider', 1, 10, 1], ['random', 2, 20, 1], ['account', 5, 10, 1]] as [$type, $position, $order, $disabled]) {
             fourcmsHomeBoxQuery('INSERT INTO ' . fourcmsHomeBoxTable()
-                . ' (box_name, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
-                . ' VALUES (?, ?, ?, ?, ?, \'\', 8)', [$types[$type], $type, $position, $order, $disabled]);
+                . ' (box_name, box_name_en, box_name_de, box_controller, box_position, box_order, box_disabled, box_categories, box_limit)'
+                . ' VALUES (?, ?, ?, ?, ?, ?, ?, \'\', 8)',
+                [$types[$type], $typesEn[$type], $typesDe[$type], $type, $position, $order, $disabled]);
         }
     }
-    fourcmsHomeBoxQuery('INSERT INTO ' . SETTINGS_TABLE . " (setting_name, setting_value) VALUES ('fourcms_home_boxes','1')"
+    fourcmsHomeBoxQuery('INSERT INTO ' . SETTINGS_TABLE . " (setting_name, setting_value) VALUES ('fourcms_home_boxes','1'),"
+        . " ('fourcms_home_boxes_schema','2')"
         . ' ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
     fourcmsHomeBoxClearCache();
     $ready = true;
@@ -125,6 +157,14 @@ function fourcmsHomeBoxCategoryChoices(): array
 
 function fourcmsHomeBoxTitle(array $box, string $language): string
 {
+    $suffix = $language === 'deutsch' ? 'de' : 'en';
+    $fallbackSuffix = $suffix === 'de' ? 'en' : 'de';
+    foreach ([$suffix, $fallbackSuffix] as $candidate) {
+        $title = trim((string) ($box['box_name_' . $candidate] ?? ''));
+        if ($title !== '') {
+            return $title;
+        }
+    }
     $title = trim((string) ($box['box_name'] ?? ''));
     if ($title !== '') {
         return $title;
@@ -134,6 +174,11 @@ function fourcmsHomeBoxTitle(array $box, string $language): string
         'spanish' => 'Imágenes de categorías seleccionadas',
         default => 'Images from selected categories',
     };
+}
+
+function fourcmsHomeBoxDisplayName(array $box, string $language): string
+{
+    return fourcmsHomeBoxTitle($box, $language);
 }
 
 function fourcmsHomeBoxTypeLabels(string $language): array

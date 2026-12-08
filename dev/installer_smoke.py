@@ -492,7 +492,8 @@ def check_home_box(request, query, password):
             status, form, _ = request("/admin/homeboxes.php?action=add", jar=admin)
             csrf = FormValue("__csrf", form).value
             require(status == 200 and csrf, "The box form did not open.")
-            fields = {"__csrf": csrf, "action": "save", "box_id": "0", "box_name": name,
+            fields = {"__csrf": csrf, "action": "save", "box_id": "0", "box_name_en": name,
+                      "box_name_de": name + " DE",
                       "box_controller": "selected", "box_position": str(position),
                       "box_order": str(order), "box_limit": "8"}
             if categories:
@@ -524,6 +525,9 @@ def check_home_box(request, query, password):
         first = save_box("Box fixture", 1, 5, ["52701", "52702"])
         second = save_box("Second fixture", 1, 20, ["52701"])
         page = home()
+        german_page = request("/index.php?l=deutsch", jar=guest)[1]
+        require("Box fixture" in page and "Box fixture DE" in german_page,
+                "The box name was not localized on the English/German home pages.")
         box_a = page.find(f'aria-labelledby="fourcms-gallery-box-{first}"')
         box_b = page.find(f'aria-labelledby="fourcms-gallery-box-{second}"')
         require(0 <= box_a < box_b and "Box fixture" in page and "Second fixture" in page
@@ -10938,6 +10942,50 @@ def check_pages_language(request, query, web, apache_rewrite=False):
         require(query("SELECT user_language FROM fixture_users WHERE user_id=1;") == "deutsch",
                 "The member language preference changed during route-setting verification.")
 
+        editor, page_csrf = page_form(page_id)
+        status, _, _ = request("/admin/pages.php", {
+            "page_action": "toggle", "id": page_id,
+            "updated_at": FormValue("updated_at", editor).value or "", "__csrf": page_csrf,
+        }, jar=admin_jar)
+        require(status == 302 and query(f"SELECT page_active FROM fixture_pages WHERE page_id={page_id};") == "0",
+                "The Pages list did not deactivate the selected page.")
+        editor, page_csrf = page_form(page_id)
+        status, _, _ = request("/admin/pages.php", {
+            "page_action": "toggle", "id": page_id,
+            "updated_at": FormValue("updated_at", editor).value or "", "__csrf": page_csrf,
+        }, jar=admin_jar)
+        require(status == 302 and query(f"SELECT page_active FROM fixture_pages WHERE page_id={page_id};") == "1",
+                "The Pages list did not reactivate the selected page.")
+
+        status, languages, _ = request("/admin/languages.php", jar=admin_jar)
+        language_csrf = FormValue("__csrf", languages).value
+        require(status == 200 and language_csrf and "default_language" in languages,
+                "The language catalogue did not expose its default-language form.")
+        status, _, _ = request("/admin/languages.php", {
+            "language_action": "default", "default_language": "deutsch", "__csrf": language_csrf,
+        }, jar=admin_jar)
+        require(status == 302 and query("SELECT setting_value FROM fixture_settings WHERE setting_name='language_dir';") == "deutsch",
+                "The default language did not save.")
+        status, languages, _ = request("/admin/languages.php", jar=admin_jar)
+        language_csrf = FormValue("__csrf", languages).value
+        status, _, _ = request("/admin/languages.php", {
+            "language_action": "default", "default_language": "english", "__csrf": language_csrf,
+        }, jar=admin_jar)
+        require(status == 302 and query("SELECT setting_value FROM fixture_settings WHERE setting_name='language_dir';") == "english",
+                "The default language could not be restored to English.")
+
+        status, delete_page, _ = request("/admin/pages.php?delete=" + page_id, jar=admin_jar)
+        delete_csrf = FormValue("__csrf", delete_page).value
+        require(status == 200 and "fourcms-page-delete-title" in delete_page and delete_csrf,
+                "The Pages manager did not offer its delete confirmation.")
+        status, _, _ = request("/admin/pages.php", {
+            "page_action": "delete", "id": page_id,
+            "updated_at": FormValue("updated_at", delete_page).value or "", "__csrf": delete_csrf,
+        }, jar=admin_jar)
+        require(status == 302 and query(f"SELECT COUNT(*) FROM fixture_pages WHERE page_id={page_id};") == "0",
+                "The Pages manager did not delete the confirmed record.")
+        page_id = None
+
         status, catalog, _ = request("/admin/languages.php", jar=admin_jar)
         catalog_checks = [
             status == 200, ("English" in catalog or "Englisch" in catalog),
@@ -10947,7 +10995,7 @@ def check_pages_language(request, query, web, apache_rewrite=False):
         require(all(catalog_checks),
                 "The ACP language catalog checks " + repr(catalog_checks) + " failed: "
                 + repr([match.group(0) for match in re.finditer(r".{0,80}(?:Español|Spanish).{0,80}", catalog)]))
-        print("Fresh ACP Pages save/reopen, sanitizer, active/inactive routes, guest/member language persistence, legacy l fallback and SEO setting passed.")
+        print("Fresh ACP Pages save/reopen/toggle/delete, sanitizer, active/inactive routes, guest/member language persistence, default-language change, legacy l fallback and SEO setting passed.")
     finally:
         if page_id and page_id.isdigit():
             query(f"DELETE FROM fixture_pages WHERE page_id={int(page_id)};")
@@ -11267,7 +11315,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         require(query("SELECT user_name FROM fixture_users WHERE user_id = 1;") == "fixtureadmin",
                 "The HTTP installer did not initialize the administrator.")
         require(request("/install.php", form)[0] == 302, "An active site accepted another setup request.")
-        require(request("/")[0] == 200, "The installed gallery did not respond.")
+        status, home_body, _ = request("/")
+        if status != 200:
+            print(f"Fresh home failed with HTTP {status}: {home_body[-3000:]}", file=sys.stderr)
+            print(execute(["docker", "logs", web])[-4000:], file=sys.stderr)
+            print(execute(["docker", "exec", web, "sh", "-ec", "tail -80 /var/log/apache2/error.log 2>/dev/null || true"]), file=sys.stderr)
+        require(status == 200, "The installed gallery did not respond.")
         def acp_login(credential, jar):
             status, body, _ = request("/admin/index.php", jar=jar)
             token = FormValue("__csrf", body).value

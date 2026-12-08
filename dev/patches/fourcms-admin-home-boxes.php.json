@@ -1,6 +1,6 @@
 {
   "path": "admin/homeboxes.php",
-  "after": "3daaa0c81e498f058d2e407928298f98c880b975855a4574ada07e5bd5d4d61d",
+  "after": "35b691f51c64b53d10e5ecd15ee1fe8eaaaebca932f0074607868bcba2374399",
   "source": "fourcms-admin-home-boxes.php",
   "createIfMissing": true,
   "replaceInputs": [
@@ -11,6 +11,8 @@
     "e8bc8e8e9969e2918aa6b19dc2ff1038ec7de26d14f247911cf9b49c5ae1cc45",
     "2ed2506fe8e4d92385a43f5fcf1868a299d8236834b08bee427fcc5b074b0a2a",
     "3040f62f52abd0996c450d5acc14ce153ffdda764f5030829deae115f7c7010f",
-    "91678480525cdd022b8dfeb357b8d1c54c635d76c3b5572c7f7bfff306dca7b5"
+    "91678480525cdd022b8dfeb357b8d1c54c635d76c3b5572c7f7bfff306dca7b5",
+    "3daaa0c81e498f058d2e407928298f98c880b975855a4574ada07e5bd5d4d61d",
+    "091492ceb2bf41b3efc1f4af98d75a773b8b5843a1a6fdcfd5c8c6c732d6b557"
   ]
 }

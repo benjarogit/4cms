@@ -8,6 +8,16 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 Die aktuelle Entwicklungsbasis und ihre Prüfnachweise stehen unten. Für ein öffentliches Paket sind die Vertriebsrechte zu klären, der Dateiumfang freizugeben und das Release zu prüfen.
 
+### Redaktionelle Verwaltung für Pages, Sprachen und Boxtitel vervollständigen
+
+Die Pages-Liste unterstützt jetzt direktes Aktivieren/Deaktivieren sowie Löschen mit eigenem Bestätigungsschritt. Beide Aktionen nutzen den gespeicherten Änderungszeitpunkt als Compare-and-Set-Schutz, damit eine veraltete Liste keine zwischenzeitlich geänderte Seite überschreibt oder entfernt. Aktivieren verlangt weiterhin sichtbaren Text in beiden Sprachen; Löschen funktioniert auch ohne `ext-dom`. Jede Zeile behält Bearbeiten, öffentliche Vorschau und die neuen Status-/Löschaktionen.
+
+Die Sprachenseite ist nicht mehr nur lesend. Administratoren wählen Englisch oder Deutsch als Standard für neue Besucher; die Wahl liegt in `language_dir`, wird gegen die ausgelieferten EN/DE-Pakete geprüft und leert den Cache. Beide Sprachen bleiben verfügbar, Spanisch bleibt unangeboten, und der Katalog zeigt Code, Verfügbarkeit und aktiven Standard.
+
+Boxtitel haben jetzt getrennte englische und deutsche Namen. Die Boxtabelle erhält `box_name_en`/`box_name_de` mit idempotentem Upgrade und Rückfüllung aus dem bisherigen Einzelnamen; der ACP bearbeitet beide Namen und zeigt die aktive Sprache mit der anderen als Zweitzeile. Die Startseite wählt die aktive Sprache mit Rückfall, sodass Deutsch „Top-Bilder“, „Neue Bilder“ und „Kategorien“ zeigt, während die englische Seite ihre Namen behält. Das Screenreader-Label des Box-Statusschalters wurde korrigiert (es meldete den umgekehrten Zustand).
+
+Prüfung: Das Pages-Fixture bestand auf PHP 8.4.28, 8.5.13 und 8.6.0 und deckt jetzt Umschalten, Reaktivieren und bestätigtes Löschen ab; das Boxen-Fixture bestand mit lokalisierter EN/DE-Ausgabe, Reihenfolge, Sichtbarkeit und Löschen; PHP-Lint und die Chromium-ACP-Prüfung in der laufenden App bestanden. Kanonische Weiterleitungen bei geänderten Page-Slugs, das WoltLab-artige separate ACP-Authentifizierungs-/Sicherheitsmodell, Firefox-/320-Pixel-Wiederholungen und Screenreader-/WCAG-Durchgänge bleiben offen.
+
 ### Galerie-Shell an die Navigationsrückmeldung des Eigentümers anpassen
 
 Der Kopfbereich ist jetzt eine ausdrückliche Überlagerungsebene; offenes Suchfeld und Benutzermenü erscheinen über Sortier-, Ansichts- und Mediensteuerelementen statt dahinter. Das Öffnen eines Kopfbereichs schließt den anderen; Klick außerhalb oder Escape schließt beide. Die aktuelle Seite erhält `aria-current="page"` und einen gefüllten Navigationszustand; Hover und Fokus nutzen eine sichtbare Akzentlinie.

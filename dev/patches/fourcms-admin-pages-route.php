@@ -26,6 +26,12 @@ function fourcmsPagesAdminCopy(): array
             'active_yes' => 'Aktiv', 'active_no' => 'Entwurf', 'edit' => 'Bearbeiten',
             'empty' => 'Noch keine Seiten. Lege eine Seite mit beiden Sprachfassungen an.',
             'saved' => 'Die Seite wurde gespeichert.', 'invalid' => 'Prüfe die markierten Angaben.',
+            'deleted' => 'Die Seite wurde gelöscht.', 'activated' => 'Die Seite ist jetzt öffentlich.',
+            'deactivated' => 'Die Seite ist jetzt ein Entwurf.', 'delete' => 'Löschen',
+            'delete_title' => 'Seite löschen', 'delete_confirm' => 'Diese Seite endgültig löschen?',
+            'delete_hint' => 'Der Inhalt und beide Sprachfassungen werden entfernt. Diese Aktion kann nicht rückgängig gemacht werden.',
+            'activate' => 'Aktivieren', 'deactivate' => 'Deaktivieren', 'cancel' => 'Abbrechen',
+            'action_failed' => 'Die Aktion konnte nicht ausgeführt werden. Lade die aktuelle Fassung neu.',
             'slug_invalid' => 'Der Slug ist ungültig oder für eine Systemroute reserviert.',
             'title_invalid' => 'Gib für beide Sprachen einen Titel mit höchstens 255 Zeichen ein.',
             'content_invalid' => 'Vor der Aktivierung müssen beide Sprachfassungen sichtbaren Text enthalten.',
@@ -48,6 +54,12 @@ function fourcmsPagesAdminCopy(): array
             'active_yes' => 'Active', 'active_no' => 'Draft', 'edit' => 'Edit',
             'empty' => 'No pages yet. Add a page with both language versions.',
             'saved' => 'The page was saved.', 'invalid' => 'Review the marked fields.',
+            'deleted' => 'The page was deleted.', 'activated' => 'The page is now public.',
+            'deactivated' => 'The page is now a draft.', 'delete' => 'Delete',
+            'delete_title' => 'Delete page', 'delete_confirm' => 'Delete this page permanently?',
+            'delete_hint' => 'The content and both language versions will be removed. This cannot be undone.',
+            'activate' => 'Activate', 'deactivate' => 'Deactivate', 'cancel' => 'Cancel',
+            'action_failed' => 'The action could not be completed. Reload the current version and try again.',
             'slug_invalid' => 'The slug is invalid or reserved for a system route.',
             'title_invalid' => 'Enter a title in both languages, up to 255 characters each.',
             'content_invalid' => 'Both language versions must contain visible text before activation.',
@@ -104,23 +116,53 @@ function fourcmsPagesAdmin(): never
     $notice = '';
     $savePath = 'pages.php' . ($id > 0 ? '?id=' . $id : '');
 
+    $action = is_string($HTTP_POST_VARS['page_action'] ?? null) ? $HTTP_POST_VARS['page_action'] : '';
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-        if (($HTTP_POST_VARS['page_action'] ?? '') !== 'save') {
+        if (!in_array($action, ['save', 'toggle', 'delete'], true)) {
             http_response_code(405);
             header('Allow: GET, POST');
             $error = $copy['method'];
-        } elseif (!extension_loaded('dom')) {
+        } elseif ($action !== 'delete' && !extension_loaded('dom')) {
             http_response_code(503);
             $error = $copy['unavailable'];
         } else {
             $draft = fourcmsPagesAdminUnslashInput($_POST);
             $postedId = $draft['id'] ?? '';
             $postedId = is_string($postedId) && preg_match('/\A[1-9][0-9]{0,9}\z/', $postedId) ? (int) $postedId : null;
+            if ($postedId !== null && $page === null) {
+                $page = fourcmsPageById($postedId);
+            }
             $expected = $draft['updated_at'] ?? '';
             $expected = is_string($expected) && preg_match('/\A[0-9]{1,10}\z/', $expected) ? (int) $expected : null;
             try {
                 if ($postedId !== null && ($page === null || (int) $page['page_id'] !== $postedId)) {
                     throw new RuntimeException('stale');
+                }
+                if ($action === 'delete') {
+                    if ($postedId === null || !fourcmsPageDelete($postedId, $expected)) {
+                        throw new RuntimeException('stale');
+                    }
+                    redirect('pages.php?deleted=1#fourcms-pages-list-title');
+                }
+                if ($action === 'toggle') {
+                    if ($postedId === null || $page === null) {
+                        throw new RuntimeException('stale');
+                    }
+                    $target = (int) $page['page_active'] === 1 ? 0 : 1;
+                    if ($target === 1) {
+                        fourcmsPageValidateInput([
+                            'slug' => (string) $page['page_slug'],
+                            'title_en' => (string) $page['page_title_en'],
+                            'content_en' => (string) $page['page_content_en'],
+                            'title_de' => (string) $page['page_title_de'],
+                            'content_de' => (string) $page['page_content_de'],
+                            'active' => '1',
+                        ]);
+                    }
+                    if (!fourcmsPageSetActive($postedId, $target, $expected)) {
+                        throw new RuntimeException('stale');
+                    }
+                    redirect('pages.php?status=' . $target . '#fourcms-pages-list-title');
                 }
                 $values = fourcmsPageValidateInput($draft);
                 $savedId = fourcmsPageSave($values, $postedId, $expected);
@@ -158,7 +200,17 @@ function fourcmsPagesAdmin(): never
     }
     if ($error === '' && ($HTTP_GET_VARS['saved'] ?? '') === '1') {
         $notice = $copy['saved'];
+    } elseif ($error === '' && ($HTTP_GET_VARS['deleted'] ?? '') === '1') {
+        $notice = $copy['deleted'];
+    } elseif ($error === '' && ($HTTP_GET_VARS['status'] ?? '') === '1') {
+        $notice = $copy['activated'];
+    } elseif ($error === '' && ($HTTP_GET_VARS['status'] ?? '') === '0') {
+        $notice = $copy['deactivated'];
     }
+
+    $deleteValue = $_GET['delete'] ?? null;
+    $deleteId = is_string($deleteValue) && preg_match('/\A[1-9][0-9]{0,9}\z/', $deleteValue) ? (int) $deleteValue : 0;
+    $deletePage = $deleteId > 0 ? fourcmsPageById($deleteId) : null;
     if ($draft === [] && $id > 0 && $page === null) {
         http_response_code(404);
     }
@@ -302,6 +354,24 @@ function fourcmsPagesAdmin(): never
                 });
             </script>
         <?php endif; ?>
+        <?php if ($deletePage !== null): ?>
+            <section class="card mb-4 border-danger" aria-labelledby="fourcms-page-delete-title">
+                <div class="card-header"><h2 class="card-title" id="fourcms-page-delete-title"><?= $escape($copy['delete_title']) ?></h2></div>
+                <div class="card-body">
+                    <p><?= $escape($copy['delete_confirm']) ?></p>
+                    <p><strong><?= $escape((string) $deletePage['page_title_en']) ?></strong><br>
+                        <span class="text-secondary"><?= $escape((string) $deletePage['page_title_de']) ?></span></p>
+                    <p class="text-secondary"><?= $escape($copy['delete_hint']) ?></p>
+                    <form method="post" action="<?= $escape($site_sess->url('pages.php', '&')) ?>" class="d-flex flex-wrap gap-2">
+                        <input type="hidden" name="page_action" value="delete">
+                        <input type="hidden" name="id" value="<?= (int) $deletePage['page_id'] ?>">
+                        <input type="hidden" name="updated_at" value="<?= (int) $deletePage['page_updated_at'] ?>">
+                        <button class="btn btn-danger" type="submit"><?= $escape($copy['delete']) ?></button>
+                        <a class="btn" href="<?= $escape($site_sess->url('pages.php', '&')) ?>"><?= $escape($copy['cancel']) ?></a>
+                    </form>
+                </div>
+            </section>
+        <?php endif; ?>
         <section class="card" aria-labelledby="fourcms-pages-list-title">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="card-title" id="fourcms-pages-list-title"><?= $escape($copy['title']) ?></h2>
@@ -320,7 +390,19 @@ function fourcmsPagesAdmin(): never
                             <tr>
                                 <td><?= $escape((string) $item['page_title_en']) ?><br><span class="text-secondary"><?= $escape((string) $item['page_title_de']) ?></span></td>
                                 <td><code>/<?= $escape((string) $item['page_slug']) ?>/</code></td>
-                                <td><?= $escape((int) $item['page_active'] === 1 ? $copy['active_yes'] : $copy['active_no']) ?></td>
+                                <td>
+                                    <span class="badge <?= (int) $item['page_active'] === 1 ? 'bg-success' : 'bg-secondary' ?>">
+                                        <?= $escape((int) $item['page_active'] === 1 ? $copy['active_yes'] : $copy['active_no']) ?>
+                                    </span>
+                                    <form method="post" action="<?= $escape($site_sess->url('pages.php', '&')) ?>" class="d-inline">
+                                        <input type="hidden" name="page_action" value="toggle">
+                                        <input type="hidden" name="id" value="<?= (int) $item['page_id'] ?>">
+                                        <input type="hidden" name="updated_at" value="<?= (int) $item['page_updated_at'] ?>">
+                                        <button class="btn btn-sm" type="submit">
+                                            <?= $escape((int) $item['page_active'] === 1 ? $copy['deactivate'] : $copy['activate']) ?>
+                                        </button>
+                                    </form>
+                                </td>
                                 <td><?= $escape(date('Y-m-d H:i', (int) $item['page_updated_at'])) ?></td>
                                 <td class="text-end">
                                     <a class="btn btn-sm" href="<?= $escape($site_sess->url('pages.php?id=' . (int) $item['page_id'], '&')) ?>"><?= $escape($copy['edit']) ?></a>
@@ -332,6 +414,7 @@ function fourcmsPagesAdmin(): never
                                             '&'
                                         )) ?>"><?= $escape($copy['open']) ?></a>
                                     <?php endif; ?>
+                                    <a class="btn btn-sm text-danger" href="<?= $escape($site_sess->url('pages.php?delete=' . (int) $item['page_id'], '&')) ?>"><?= $escape($copy['delete']) ?></a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

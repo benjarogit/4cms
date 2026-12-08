@@ -6,6 +6,16 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 ## Unreleased
 
+### Complete editorial controls for Pages, languages and box titles
+
+The Pages list now supports direct activation and deactivation plus deletion with a separate confirmation step. Both actions use the stored update time as a compare-and-set guard, so a stale list cannot overwrite or remove a page changed in another tab. Activation still requires visible text in both languages; deletion is available without `ext-dom`. Every row keeps Edit, public preview and the new status/delete controls.
+
+The Languages page is no longer read-only. Administrators choose English or German as the default for new visitors; the choice is stored in `language_dir`, validated against the shipped EN/DE packs and clears the cache. Both languages stay available, Spanish remains unexposed, and the catalogue still shows code, availability and the active default.
+
+Home-page box titles now have separate English and German names. The box table gains `box_name_en`/`box_name_de` with an idempotent upgrade and backfill from the previous single name; the ACP edits both names and shows the current language with the other as secondary text. The home page selects the active language with a fallback, so German shows “Top-Bilder”, “Neue Bilder”, “Kategorien” and the English page keeps its names. The box status switch’s screen-reader label was corrected (it announced the opposite state).
+
+Validation: the fresh Pages fixture passed on PHP 8.4.28, 8.5.13 and 8.6.0 and now covers toggle, reactivate and confirmed delete; the home-box fixture passed with localized EN/DE rendering, ordering, visibility and delete; PHP lint and the in-app Chromium ACP check passed. Canonical redirects for changed Page slugs, the WoltLab-style separate ACP authentication/security model, Firefox/320 rechecks and screen-reader/WCAG passes remain open.
+
 ### Align the gallery shell with the owner's navigation feedback
 
 The header is now an explicit overlay layer, so the open search panel and user menu render above sort, view and media controls instead of behind them. Opening one header panel closes the other, and outside clicks or Escape dismiss both. The current page is marked with `aria-current="page"` and a filled navigation state; hover and focus states use a visible accent underline.

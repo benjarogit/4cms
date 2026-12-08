@@ -1,9 +1,10 @@
 {
   "path": "admin/languages.php",
-  "after": "c209dce06f08b469465c8cf37d7d90736de17df614dfa1530105febe1c3b0a24",
+  "after": "e2600d1523ded8eef65c95851ca5db1bcd326f08758c5e7b8c8650a7c8f1f53a",
   "source": "fourcms-admin-languages-route.php",
   "replaceInputs": [
-    "b5bf167a8a890ee4d941559f951c28c2fc40f155372bba3a082201e7ed592c51"
+    "b5bf167a8a890ee4d941559f951c28c2fc40f155372bba3a082201e7ed592c51",
+    "c209dce06f08b469465c8cf37d7d90736de17df614dfa1530105febe1c3b0a24"
   ],
   "createIfMissing": true
 }
