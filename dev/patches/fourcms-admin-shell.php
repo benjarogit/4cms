@@ -65,12 +65,15 @@ function fourcmsAdminLabels(): array
 {
     global $config;
     return match ($config['language_dir'] ?? '') {
-        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel', 'Systemwerkzeuge', 'Mediathek', 'Moderation', 'Wartung', 'Boxen',
-            'Inhalte', 'Anpassung', 'Pages', 'Sprachen'],
-        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro', 'Herramientas del sistema', 'Biblioteca', 'Moderación', 'Mantenimiento', 'Cajas',
-            'Contenido', 'Personalización', 'Pages', 'Idiomas'],
-        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark', 'System tools', 'Library', 'Moderation', 'Maintenance', 'Boxes',
-            'Content', 'Customization', 'Pages', 'Languages'],
+        'deutsch' => ['de', 'Verwaltung', 'Übersicht', 'Menü', 'Darstellung', 'Plugins', 'Zum Inhalt', 'Galerie', 'System', 'Hell', 'Dunkel', 'System', 'Mediathek', 'Moderation', 'Wartung', 'Boxen',
+            'Inhalte', 'Anpassung', 'Pages', 'Sprachen', 'Systemprüfung',
+            'Betrieb', 'Sicherung', 'Vorlagen', 'Daten', 'PHP-Bericht'],
+        'spanish' => ['es', 'Administración', 'Resumen', 'Menú', 'Apariencia', 'Complementos', 'Ir al contenido', 'Galería', 'Sistema', 'Claro', 'Oscuro', 'Sistema', 'Biblioteca', 'Moderación', 'Mantenimiento', 'Cajas',
+            'Contenido', 'Personalización', 'Pages', 'Idiomas', 'Comprobación del sistema',
+            'Operación', 'Copia de seguridad', 'Plantillas', 'Datos', 'Informe PHP'],
+        default => ['en', 'Administration', 'Overview', 'Menu', 'Appearance', 'Plugins', 'Skip to content', 'Gallery', 'System', 'Light', 'Dark', 'System', 'Library', 'Moderation', 'Maintenance', 'Boxes',
+            'Content', 'Customization', 'Pages', 'Languages', 'System check',
+            'Operations', 'Backup', 'Templates', 'Data', 'PHP report'],
     };
 }
 
@@ -128,11 +131,12 @@ function fourcmsAdminGroups(): array
         [$lang['nav_general_settings'], [...$settings, [$labels[15], 'homeboxes.php']], 'settings'],
         [$labels[11], [
             [$labels[14], 'fourcms-admin-maintenance.php'],
-            [$lang['nav_general_templates'], 'templates.php?action=modifytemplates'],
+            [$labels[20], 'system-check.php'],
+            [$labels[25], 'phpinfo.php'],
             [$lang['nav_general_backup'], 'backup.php?action=modifybackups'],
+            [$lang['nav_general_templates'], 'templates.php?action=modifytemplates'],
             [$lang['nav_general_stats'], 'stats.php?action=resetstats'],
-            ['PHP', 'phpinfo.php'],
-        ], 'system'],
+        ], 'system', [0 => $labels[21], 3 => $labels[22], 4 => $labels[23], 5 => $labels[24]]],
     ];
 
     $plugins = fourcmsAdminPlugins();

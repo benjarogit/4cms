@@ -1,0 +1,11 @@
+{
+  "path": "admin/fourcms-admin-system-check.php",
+  "after": "337e72472eec02234a5b03f4531d19a4ccc8fd50a141a65a4e76ae7a61c616ca",
+  "source": "fourcms-admin-system-check.php",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "4df25b955bf215a2e74319aa55843fd58b8c190282ca6d680940123bc78a3744",
+    "85c6439eed61f4e163e8de97d38bee3d962dc092a6e4f1ab95f3214e5a3193a1",
+    "21408aa5869f5730286ee780cbcedf6ff781bf7a7a37e7ebe95f8396cec639b3"
+  ]
+}

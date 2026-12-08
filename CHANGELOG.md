@@ -6,6 +6,14 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 ## Unreleased
 
+### Add a read-only, grouped system check
+
+The ACP now has a "System check" page with seven read-only groups: PHP runtime, PHP extensions, database, directories, cache, web/HTTPS and file state. Each row carries a value, a short explanation and a text status (ready, notice, attention, critical); the overall state summarises the counts. The page checks PHP 8.4+, memory, upload limits, required and optional extensions, GD formats, database version/charset/collation/engine/tables/size, media and temporary directories, cache and OPcache, HTTPS and session cookies, configuration permissions, core files and the installed 4images version. It changes nothing, accepts only GET/HEAD, sends `no-store`, and keeps the existing protected PHP report as a separate link. The former “System tools” group is now “System” with subheadings for Operations (maintenance, system check, PHP report), Backup, Templates and Data.
+
+Validation: the new `--system-check-only` fixture passed on PHP 8.4.28, 8.5.13 and 8.6.0, covering all seven groups, representative rows, no-store, active navigation, POST rejection without rendering diagnostics or changing settings, and guest/member isolation. The dashboard fixture still passes on PHP 8.5.13. Chromium covered 1440, 390 and 320 px and the dark theme without horizontal overflow, duplicate IDs, unnamed links or page errors. Evidence: `.local/evidence/system-check-2026-12-08.log`, its screenshots and manifest.
+
+Upgrade impact: none; the page and its two patch manifests are new files and no schema or data changes. Owner acceptance and a manual screen-reader pass remain open.
+
 ### Brand 4cms and give gallery pages a metadata contract
 
 The suite now ships its own aperture mark as SVG, ICO, Apple touch icon and 192/512 app icons, plus a 1200 × 630 social preview and a web app manifest. The ACP uses the mark and the localized title "4cms · Verwaltung", sends `noindex,nofollow`, and references the same icons. The public header shows the mark with the configured site name instead of a hard-coded 4images label.

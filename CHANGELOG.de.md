@@ -6,6 +6,14 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 ## Unveröffentlicht
 
+### Lesende, gruppierte Systemprüfung hinzufügen
+
+Das ACP hat jetzt eine Seite „Systemprüfung“ mit sieben lesenden Gruppen: PHP-Laufzeit, PHP-Erweiterungen, Datenbank, Verzeichnisse, Cache, Web/HTTPS und Dateistand. Jede Zeile trägt einen Wert, eine kurze Erklärung und einen Textstatus (Bereit, Hinweis, Aufmerksamkeit, Kritisch); der Gesamtstatus fasst die Zähler zusammen. Geprüft werden PHP 8.4+, Speicher, Uploadgrenzen, benötigte und optionale Erweiterungen, GD-Formate, Datenbankversion/Zeichensatz/Collation/Engine/Tabellen/Größe, Medien- und temporäre Verzeichnisse, Cache und OPcache, HTTPS und Sitzungscookies, Konfigurationsrechte, Kerndateien und die installierte 4images-Version. Die Seite ändert nichts, akzeptiert nur GET/HEAD, sendet `no-store` und behält den bestehenden geschützten PHP-Bericht als separaten Link. Die frühere Gruppe „Systemwerkzeuge“ heißt jetzt „System“ mit Unterteilungen für Betrieb (Wartung, Systemprüfung, PHP-Bericht), Sicherung, Vorlagen und Daten.
+
+Prüfung: Das neue `--system-check-only`-Fixture bestand auf PHP 8.4.28, 8.5.13 und 8.6.0 und deckt alle sieben Gruppen, repräsentative Zeilen, no-store, aktive Navigation, POST-Abweisung ohne Diagnoseausgabe oder Änderung sowie Gast-/Mitgliederisolation ab. Das Dashboard-Fixture besteht weiterhin auf PHP 8.5.13. Chromium deckte 1440, 390 und 320 Pixel sowie die dunkle Darstellung ohne horizontalen Überlauf, doppelte IDs, unbenannte Links oder Seitenfehler ab. Nachweis: `.local/evidence/system-check-2026-12-08.log`, Screenshots und Manifest.
+
+Upgrade-Wirkung: keine; Seite und beide Patch-Manifeste sind neue Dateien, Schema und Daten bleiben unverändert. Eigentümerabnahme und ein manueller Screenreader-Durchgang bleiben offen.
+
 ### 4cms-Marke einführen und Galerieseiten eine Metadaten-Schnittstelle geben
 
 Die Suite liefert jetzt eine eigene Blendenmarke als SVG, ICO, Apple-Touch-Icon sowie 192/512-App-Icons, dazu eine 1200 × 630 große Vorschau und ein Web-App-Manifest. Das ACP nutzt die Marke und den lokalisierten Titel „4cms · Verwaltung“, sendet `noindex,nofollow` und verweist auf dieselben Icons. Der öffentliche Kopf zeigt die Marke mit dem konfigurierten Galerienamen statt einer fest eingebauten 4images-Bezeichnung.

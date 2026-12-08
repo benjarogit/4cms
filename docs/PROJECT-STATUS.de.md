@@ -18,6 +18,8 @@
 
 **GitHub-Backlog.** Der öffentliche Branch `suite` ist veröffentlicht, GitHub Issues sind aktiviert. [#1](https://github.com/benjarogit/4cms/issues/1) verzeichnet alle Ideen-Issues; [#68](https://github.com/benjarogit/4cms/issues/68) bündelt die Release-Bereitschaft. `master` bleibt der unveränderte Upstream-Import; die Historien sind unabhängig, daher wurde kein PR dagegen geöffnet. Das nächste Paket ist I-81 in [#9](https://github.com/benjarogit/4cms/issues/9).
 
+**Systemprüfung.** Die ACP-Seite `admin/system-check.php` ist mit sieben lesenden Gruppen und Textschweregraden umgesetzt; keine Schreibzugriffe, nur GET/HEAD, `no-store`, Gast-/Mitgliederisolation und der bestehende PHP-Berichtslink. Die Gruppe „System“ bündelt jetzt Betrieb, Sicherung, Vorlagen und Daten; die weitergehende Menüstruktur bleibt I-90. Das `--system-check-only`-Fixture besteht auf PHP 8.4.28, 8.5.13 und 8.6.0; Chromium deckt 1440/390/320 Pixel und Dunkel ohne Überlauf oder Seitenfehler ab. Eigentümerabnahme und ein manueller Screenreader-Durchgang bleiben offen. [Nachweis](../.local/evidence/system-check-2026-12-08.log) · [Issue #9](https://github.com/benjarogit/4cms/issues/9)
+
 ## Lokal umgesetzt
 
 ### Referenzvergleich im WoltLab-ACP

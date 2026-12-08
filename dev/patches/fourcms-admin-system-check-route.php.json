@@ -1,0 +1,6 @@
+{
+  "path": "admin/system-check.php",
+  "after": "3bd5c5322fdc5c51db04cb3d3a4b40899d245232a21f76f498913ec1df9ed319",
+  "source": "fourcms-admin-system-check-route.php",
+  "createIfMissing": true
+}

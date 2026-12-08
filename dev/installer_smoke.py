@@ -5193,7 +5193,7 @@ def check_dashboard(request, query, site):
         "thumbnailer.php?action=checkthumbnails", "resizer.php?action=selectoptions", "comments.php?action=modifycomments",
         "users.php?action=modifyusers", "users.php?action=addusers", "usergroups.php?action=modifygroups",
         "email.php?action=emailusers", "settings.php?action=modifysettings", "templates.php?action=modifytemplates",
-        "backup.php?action=modifybackups", "stats.php?action=resetstats", "phpinfo.php",
+        "backup.php?action=modifybackups", "stats.php?action=resetstats", "system-check.php", "phpinfo.php",
     }
     require(navigation and all(f'../admin/{target}"' in navigation[1] for target in targets)
             and len(re.findall(r'<details\b[^>]*\bclass="fourcms-acp-group', navigation[1])) >= 5,
@@ -6074,6 +6074,51 @@ def check_admin_backup(request, query, web):
     print("ACP backup export, integrity and dependencies, supported restore scopes, public category and protected deletion passed.")
 
 
+def check_system_check(request, query, password):
+    route = "/admin/system-check.php"
+    status, summary, cache = request(route)
+    require(status == 200 and 'data-system-check-state' in summary and '>System check</h1>' in summary,
+            "The read-only system check did not open inside the ACP.")
+    groups = set(re.findall(r'data-system-check-group="([^"]+)"', summary))
+    require(groups == {'php', 'extensions', 'database', 'directories', 'cache', 'web', 'files'},
+            "The system check lost a required group: " + repr(groups))
+    require('data-system-check-overall' in summary and 'data-system-check-row="php:PHP"' in summary
+            and 'data-system-check-row="database:Server"' in summary
+            and 'data-system-check-row="files:config.php"' in summary,
+            "The system check omitted the overall state or a representative row.")
+    require('PHP report' in summary and 'No settings or files are changed' in summary,
+            "The system check did not explain its read-only scope or PHP report link.")
+    require(re.search(r'\bno-store\b', cache, re.I),
+            "The system check did not prohibit caching.")
+    active = re.search(r'href="([^"]*system-check\.php[^"]*)" aria-current="page"', summary)
+    require(active and urlsplit(html.unescape(active[1])).path.endswith("/admin/system-check.php"),
+            "The system check did not mark its active navigation entry.")
+    before = query("SELECT COUNT(*) FROM fixture_settings;")
+    status, blocked_write, _ = request(route, {"probe": "1"})
+    require(status in (403, 405) and 'data-system-check-state' not in blocked_write
+            and query("SELECT COUNT(*) FROM fixture_settings;") == before,
+            "The system check accepted a write method, rendered diagnostics for it or changed settings.")
+    guest = "/tmp/system-check-guest.cookies"
+    status, blocked, _ = request(route, jar=guest)
+    require(status in (200, 302, 403, 404) and 'data-system-check-state' not in blocked,
+            "A guest received system diagnostics.")
+    member = "/tmp/system-check-member.cookies"
+    query("INSERT INTO fixture_users (user_id,user_name,user_email,user_password,user_level) "
+          "SELECT 1869,'system-member','system-member@example.invalid',user_password,2 FROM fixture_users WHERE user_id=1;")
+    try:
+        status, login, _ = request("/login.php", jar=member)
+        require(status == 200 and request("/login.php", {
+            "user_name": "system-member", "user_password": password,
+            "__csrf": FormValue("__csrf", login).value,
+        }, jar=member)[0] == 302, "The system-check fixture member could not sign in.")
+        status, blocked, _ = request(route, jar=member)
+        require(status in (200, 302, 403, 404) and 'data-system-check-state' not in blocked,
+                "A member without ACP access received system diagnostics.")
+    finally:
+        query("DELETE FROM fixture_users WHERE user_id=1869;")
+    print("ACP system check groups, read-only method, cache policy, navigation and guest/member isolation passed.")
+
+
 def check_admin_runtime(request, query, web, password):
     route = "/admin/phpinfo.php"
     version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"])
@@ -6132,6 +6177,7 @@ def check_admin_runtime(request, query, web, password):
                 "The full-report POST did not return the ACP login screen after accepting the member's CSRF token.")
     finally:
         query("DELETE FROM fixture_users WHERE user_id=1868;")
+    check_system_check(request, query, password)
     print("ACP PHP overview, protected full report, no-store response and guest/member isolation passed.")
 
 
@@ -11055,7 +11101,7 @@ def check_pages_language(request, query, web, apache_rewrite=False):
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
                 comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False, contact_only=False,
-                box_only=False, categories_only=False, pages_only=False, dashboard_only=False, apache_rewrite=False):
+                box_only=False, categories_only=False, pages_only=False, dashboard_only=False, system_check_only=False, apache_rewrite=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -11389,6 +11435,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
         require(acp_login(admin_password, "/tmp/setup-test.cookies"), "Fresh ACP login failed.")
+        if system_check_only:
+            require(not read_only, "The system check fixture requires its isolated writable installation.")
+            check_system_check(request, query, admin_password)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: ACP system check passed.")
+            return
         if box_only:
             check_home_box(request, query, admin_password)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
@@ -11894,6 +11946,7 @@ if __name__ == "__main__":
     targeted.add_argument("--categories-only", action="store_true")
     targeted.add_argument("--pages-only", action="store_true")
     targeted.add_argument("--dashboard-only", action="store_true")
+    targeted.add_argument("--system-check-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
@@ -11906,4 +11959,4 @@ if __name__ == "__main__":
                 comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only,
                 maintenance_only=args.maintenance_only, session_only=args.session_only, contact_only=args.contact_only,
                 box_only=args.box_only, categories_only=args.categories_only, pages_only=args.pages_only,
-                dashboard_only=args.dashboard_only, apache_rewrite=args.apache_rewrite)
+                dashboard_only=args.dashboard_only, system_check_only=args.system_check_only, apache_rewrite=args.apache_rewrite)
