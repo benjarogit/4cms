@@ -283,7 +283,9 @@ function fourcmsDashboardChart(array $uploads, array $comments): string
             . '" height="' . round($barHeight, 1) . '" rx="3" class="fourcms-dash-bar"><title>'
             . date('d.m.', strtotime('today') - ($count - 1 - $index) * 86400) . ': ' . $uploads[$index]
             . '</title></rect>';
-        if ($index % 3 === 0 || ($index === $count - 1 && ($count - 1) % 3 !== 0)) {
+        // Anchor the labels on the last day so today's date is always shown and the
+        // narrowest layout cannot collide two neighbouring labels.
+        if (($count - 1 - $index) % 3 === 0) {
             $labels .= '<text x="' . round($x + $slot * 0.28, 1) . '" y="' . ($height - 8)
                 . '" text-anchor="middle" class="fourcms-dash-axis">'
                 . date('d.m.', strtotime('today') - ($count - 1 - $index) * 86400) . '</text>';
@@ -302,11 +304,12 @@ function fourcmsDashboardChart(array $uploads, array $comments): string
             . '" class="fourcms-dash-grid"/><text x="' . ($left - 8) . '" y="' . round($y + 4, 1)
             . '" text-anchor="end" class="fourcms-dash-axis">' . round($max * (3 - $line) / 3) . '</text>';
     }
-    return '<svg class="fourcms-dash-chart" viewBox="0 0 ' . $width . ' ' . $height . '" role="img" aria-label="'
-        . fourcmsAdminEscape(fourcmsDashboardExtraLabels()['chart_label']) . '">'
-        . '<desc>' . fourcmsAdminEscape(fourcmsDashboardExtraLabels()['chart_desc']) . '</desc>'
-        . $grid . $bars . '<polyline points="' . implode(' ', $points) . '" class="fourcms-dash-line"/>'
-        . $labels . '</svg>';
+    $chartLabel = fourcmsDashboardExtraLabels();
+    return '<div class="fourcms-dash-chart-scroll"><svg class="fourcms-dash-chart" viewBox="0 0 ' . $width . ' ' . $height
+        . '" role="img" aria-label="'
+        . fourcmsAdminEscape($chartLabel['chart_label'] . '. ' . $chartLabel['chart_desc']) . '">'
+        . '<g aria-hidden="true">' . $grid . $bars . '<polyline points="' . implode(' ', $points) . '" class="fourcms-dash-line"/>'
+        . $labels . '</g></svg></div>';
 }
 
 function fourcmsDashboardExtraLabels(): array
@@ -326,7 +329,7 @@ function fourcmsDashboardExtraLabels(): array
             'cache' => 'Cache', 'add_image' => 'Medium hinzufügen', 'add_category' => 'Kategorie hinzufügen',
             'review' => 'Freigaben prüfen', 'maintenance' => 'Wartung', 'pages' => 'Seiten',
             'boxes' => 'Boxen', 'tags' => 'Tags', 'settings' => 'Einstellungen', 'backup' => 'Sicherung',
-            'quick_access' => 'Schnellzugriff', 'just_now' => 'gerade eben', 'min_ago' => 'vor %d Min.',
+            'quick_access' => 'Schnellzugriff', 'more_stats' => 'Weitere Kennzahlen', 'in_last30' => '%d in den letzten 30 Tagen', 'just_now' => 'gerade eben', 'min_ago' => 'vor %d Min.',
             'hour_ago' => 'vor %d Std.', 'last14' => '14 Tage', 'pending_badge' => 'Offen', 'not_writable' => 'Nicht beschreibbar', 'registered' => 'Registriert', 'guests' => 'Gäste',
         ],
         'es' => [
@@ -343,7 +346,7 @@ function fourcmsDashboardExtraLabels(): array
             'cache' => 'Caché', 'add_image' => 'Añadir medio', 'add_category' => 'Añadir categoría',
             'review' => 'Revisar aprobaciones', 'maintenance' => 'Mantenimiento', 'pages' => 'Páginas',
             'boxes' => 'Cajas', 'tags' => 'Etiquetas', 'settings' => 'Ajustes', 'backup' => 'Copia',
-            'quick_access' => 'Acceso rápido', 'just_now' => 'ahora mismo', 'min_ago' => 'hace %d min',
+            'quick_access' => 'Acceso rápido', 'more_stats' => 'Más métricas', 'in_last30' => '%d en los últimos 30 días', 'just_now' => 'ahora mismo', 'min_ago' => 'hace %d min',
             'hour_ago' => 'hace %d h', 'last14' => '14 días', 'pending_badge' => 'Pendiente', 'not_writable' => 'No escribible', 'registered' => 'Registrados', 'guests' => 'Invitados',
         ],
         default => [
@@ -360,7 +363,7 @@ function fourcmsDashboardExtraLabels(): array
             'cache' => 'Cache', 'add_image' => 'Add media', 'add_category' => 'Add category',
             'review' => 'Review approvals', 'maintenance' => 'Maintenance', 'pages' => 'Pages',
             'boxes' => 'Boxes', 'tags' => 'Tags', 'settings' => 'Settings', 'backup' => 'Backup',
-            'quick_access' => 'Quick access', 'just_now' => 'just now', 'min_ago' => '%d min ago',
+            'quick_access' => 'Quick access', 'more_stats' => 'More metrics', 'in_last30' => '%d in the last 30 days', 'just_now' => 'just now', 'min_ago' => '%d min ago',
             'hour_ago' => '%d h ago', 'last14' => '14 days', 'pending_badge' => 'Pending', 'not_writable' => 'Not writable', 'registered' => 'Registered', 'guests' => 'Guests',
         ],
     };
@@ -447,7 +450,7 @@ function fourcmsDashboardRender(): void
     // versioned link here so an updated dashboard layout is not masked by a
     // previously cached copy of the stylesheet.
     echo '<link rel="stylesheet" href="'
-        . fourcmsAdminEscape(ROOT_PATH . 'admin/fourcms-admin-dashboard.css?v=b2e6fe462bca') . '">';
+        . fourcmsAdminEscape(ROOT_PATH . 'admin/fourcms-admin-dashboard.css?v=1e51389ff3a6') . '">';
     $comparisons = $otherRankings = [];
     foreach (fourcmsDashboardRankings() as $ranking) {
         if ((float) ($ranking[2][0]['score'] ?? 0) > 0) {
@@ -508,6 +511,8 @@ function fourcmsDashboardRender(): void
         foreach ($primaryKpis as [$label, $value, $route, $delta, $series, $icon, $current30]):
             $trendClass = $delta === null ? 'is-neutral' : ($delta > 0 ? 'is-up' : ($delta < 0 ? 'is-down' : 'is-neutral'));
             $trendText = $delta === null ? ($current30 > 0 ? $current30 . ' · ' . $extra['last30'] : $extra['no_trend']) : (($delta > 0 ? '+' : '') . $delta . ' %');
+            // The compact chip is visual shorthand; give assistive technology the full sentence once.
+            $trendHidden = $delta === null ? ($current30 > 0 ? sprintf($extra['in_last30'], $current30) : '') : $extra['trend'];
         ?>
             <a class="fourcms-dash-kpi" href="<?= fourcmsDashboardHref($route) ?>">
                 <span class="fourcms-dash-kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><?= $icon ?></svg></span>
@@ -515,12 +520,13 @@ function fourcmsDashboardRender(): void
                     <span class="fourcms-dash-kpi-label"><?= $escape($label) ?></span>
                     <span class="fourcms-dash-kpi-value"><?= $value ?></span>
                 </span>
-                <span class="fourcms-dash-trend <?= $trendClass ?>" title="<?= $escape($delta === null ? $extra['last30'] : $extra['trend']) ?>"><?= $escape($trendText) ?></span>
+                <span class="fourcms-dash-trend <?= $trendClass ?>"<?= $delta === null && $current30 > 0 ? ' aria-hidden="true"' : '' ?>><?= $escape($trendText) ?></span>
+                <?php if ($trendHidden !== ''): ?><span class="visually-hidden"><?= $escape($trendHidden) ?></span><?php endif; ?>
                 <?php if ($series !== null): ?><?= fourcmsDashboardSparkline($series) ?><?php endif; ?>
             </a>
         <?php endforeach; ?>
     </section>
-    <section class="fourcms-dash-kpis fourcms-dash-kpis-secondary" aria-label="<?= $escape($extra['quick_actions']) ?>">
+    <section class="fourcms-dash-kpis fourcms-dash-kpis-secondary" aria-label="<?= $escape($extra['more_stats']) ?>">
         <?php foreach ($secondaryKpis as [$label, $value, $route, $delta, $series, $icon]): ?>
             <a class="fourcms-dash-kpi is-compact" href="<?= fourcmsDashboardHref($route) ?>">
                 <span class="fourcms-dash-kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><?= $icon ?></svg></span>
@@ -662,7 +668,7 @@ function fourcmsDashboardRender(): void
             <div class="fourcms-dash-card-head">
                 <div>
                     <h2 id="dashboard-online"><?= $escape($lang['headline_whosonline']) ?>
-                        <span class="fourcms-dash-count"><?= count($members) + count($guests) ?></span></h2>
+                        <span class="fourcms-dash-count" aria-hidden="true"><?= count($members) + count($guests) ?></span></h2>
                     <p><?= $escape($online) ?></p>
                 </div>
             </div>
@@ -721,10 +727,10 @@ function fourcmsDashboardRender(): void
             <a class="fourcms-dash-link" href="<?= fourcmsDashboardHref('top.php', true) ?>"><?= $escape($extra['all_rankings']) ?> <span aria-hidden="true">→</span></a>
         </div>
         <div class="fourcms-dash-stats-grid">
-        <?php foreach ($statCards as [$title, $ranking, $isRating]): ?>
-            <section class="fourcms-dash-card fourcms-dash-stat-card" aria-labelledby="stat-<?= $isRating ? 'rating' : md5($title) ?>">
+        <?php foreach ($statCards as $statIndex => [$title, $ranking, $isRating]): ?>
+            <section class="fourcms-dash-card fourcms-dash-stat-card" aria-labelledby="stat-<?= $statIndex ?>">
                 <div class="fourcms-dash-card-body">
-                    <h3 id="stat-<?= $isRating ? 'rating' : md5($title) ?>"><?= $escape($title) ?></h3>
+                    <h3 id="stat-<?= $statIndex ?>"><?= $escape($title) ?></h3>
                     <?php if ($ranking === null || $ranking[2] === []): ?>
                         <p class="fourcms-dashboard-muted mb-0"><?= $escape($isRating ? $noRatings : $lang['no_search_results']) ?></p>
                     <?php else: ?>

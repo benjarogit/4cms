@@ -1,4 +1,8 @@
 .fourcms-dashboard {
+    --fourcms-dash-positive-ink: light-dark(#126b2b, #8ad9a0);
+    --fourcms-dash-negative-ink: light-dark(#a11c1c, #ff9d9d);
+    --fourcms-dash-warning-ink: light-dark(#7a4c00, #f0c674);
+    --fourcms-dash-neutral-ink: light-dark(#46586a, #c8d3de);
     display: grid;
     --dashboard-pad: clamp(1rem, 2vw, 1.5rem);
     gap: 1rem;
@@ -146,17 +150,17 @@
 
 .fourcms-dash-trend.is-up {
     background: rgb(47 179 68 / .14);
-    color: #1f8b34;
+    color: var(--fourcms-dash-positive-ink);
 }
 
 .fourcms-dash-trend.is-down {
     background: rgb(214 57 57 / .14);
-    color: #b42323;
+    color: var(--fourcms-dash-negative-ink);
 }
 
 .fourcms-dash-trend.is-neutral {
     background: var(--tblr-secondary-bg);
-    color: var(--tblr-secondary-color);
+    color: var(--fourcms-dash-neutral-ink);
 }
 
 .fourcms-dash-spark {
@@ -292,12 +296,12 @@
 
 .fourcms-dash-status.is-ok {
     background: rgb(47 179 68 / .14);
-    color: #1f8b34;
+    color: var(--fourcms-dash-positive-ink);
 }
 
 .fourcms-dash-status.is-warn {
     background: rgb(245 159 0 / .16);
-    color: #a56a00;
+    color: var(--fourcms-dash-warning-ink);
 }
 
 .fourcms-dash-storage {
@@ -356,9 +360,16 @@
     border-radius: 50%;
 }
 
+@media (max-width: 480px) {
+    .fourcms-dash-storage dl {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .fourcms-dash-storage dd {
     margin: 0;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     font-weight: 650;
 }
 
@@ -520,10 +531,6 @@
     font-size: 1.5rem;
 }
 
-.fourcms-dash-storage dt {
-    white-space: normal;
-}
-
 @media (max-width: 1100px) {
     .fourcms-dash-kpis,
     .fourcms-dash-kpis-secondary {
@@ -603,7 +610,7 @@
     height: 1.5rem;
     border-radius: 7px;
     background: var(--tblr-secondary-bg);
-    color: var(--tblr-secondary-color);
+    color: var(--fourcms-dash-neutral-ink);
     font-size: .75rem;
     font-weight: 750;
     font-variant-numeric: tabular-nums;
@@ -746,6 +753,7 @@
     padding: .15rem .55rem;
     border-radius: 999px;
     background: var(--tblr-secondary-bg);
+    color: var(--fourcms-dash-neutral-ink);
     font-size: .6875rem;
     font-weight: 700;
     letter-spacing: .04em;
@@ -810,7 +818,7 @@
     padding-inline: .4rem;
     border-radius: 999px;
     background: rgb(47 179 68 / .14);
-    color: #1f8b34;
+    color: var(--fourcms-dash-positive-ink);
     font-size: .8125rem;
     font-weight: 760;
     vertical-align: middle;
@@ -851,7 +859,7 @@
     padding: .12rem .5rem;
     border-radius: 999px;
     background: var(--tblr-secondary-bg);
-    color: var(--tblr-secondary-color);
+    color: var(--fourcms-dash-neutral-ink);
     font-size: .6875rem;
     font-weight: 700;
     white-space: nowrap;
@@ -897,4 +905,16 @@
     color: var(--fourcms-acp-pending-ink);
     font-size: .6875rem;
     font-weight: 700;
+}
+
+/* Scroll the chart instead of shrinking its labels below legibility. */
+.fourcms-dash-chart-scroll {
+    min-width: 0;
+}
+
+/* Keep the axis readable when the chart shrinks instead of scrolling sideways. */
+@media (max-width: 620px) {
+    .fourcms-dash-axis {
+        font-size: 20px;
+    }
 }
