@@ -1,3 +1,4 @@
+/* 4cms category workspace v2 */
 .fourcms-categories {
     display: grid;
     gap: 1rem;
@@ -214,7 +215,7 @@
     margin-inline-end: auto;
 }
 
-@media (max-width: 70rem) {
+@media (max-width: 88rem) {
     .fourcms-categories li[data-category-id] > .fourcms-category-row {
         position: relative;
         display: grid;
@@ -278,13 +279,6 @@
     }
 }
 
-@media (min-width: 70.01rem) and (max-width: 85rem) {
-    .fourcms-categories .fourcms-category-media-cell,
-    .fourcms-category-column-media {
-        flex-basis: 15rem;
-    }
-}
-
 @media (max-width: 480px) {
     .fourcms-category-editor-actions .fourcms-category-id {
         flex-basis: 100%;
@@ -337,7 +331,7 @@
 .fourcms-category-column-media { flex: 0 0 19rem; text-align: end; }
 .fourcms-category-column-actions { flex: 0 0 2.75rem; }
 
-@media (max-width: 70rem) {
+@media (max-width: 88rem) {
     .fourcms-category-columns {
         display: none;
     }
