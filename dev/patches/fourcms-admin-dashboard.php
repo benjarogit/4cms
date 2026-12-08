@@ -169,6 +169,104 @@ function fourcmsDashboardTableCount(string $table): int
     }
 }
 
+function fourcmsDashboardSeries(string $table, string $column, int $days = 14): array
+{
+    global $site_db;
+    $start = strtotime('today') - ($days - 1) * 86400;
+    $values = array_fill(0, $days, 0);
+    try {
+        $result = $site_db->query('SELECT ' . $column . ' AS stamp FROM ' . $table
+            . ' WHERE ' . $column . ' >= ' . $start . ' ORDER BY ' . $column . ' ASC');
+        while ($row = $site_db->fetch_array($result, 1)) {
+            $index = (int) floor(((int) $row['stamp'] - $start) / 86400);
+            if ($index >= 0 && $index < $days) {
+                $values[$index]++;
+            }
+        }
+        $site_db->free_result($result);
+    } catch (Throwable) {
+        return $values;
+    }
+    return $values;
+}
+
+function fourcmsDashboardTrend(string $table, string $column): array
+{
+    global $site_db;
+    $now = time();
+    try {
+        $current = (int) ($site_db->query_firstrow('SELECT COUNT(*) AS quantity FROM ' . $table
+            . ' WHERE ' . $column . ' >= ' . ($now - 30 * 86400))['quantity'] ?? 0);
+        $previous = (int) ($site_db->query_firstrow('SELECT COUNT(*) AS quantity FROM ' . $table
+            . ' WHERE ' . $column . ' >= ' . ($now - 60 * 86400)
+            . ' AND ' . $column . ' < ' . ($now - 30 * 86400))['quantity'] ?? 0);
+    } catch (Throwable) {
+        return [0, 0, null];
+    }
+    $delta = $previous === 0 ? ($current === 0 ? 0 : null) : (int) round(($current - $previous) / $previous * 100);
+    return [$current, $previous, $delta];
+}
+
+function fourcmsDashboardSparkline(array $values): string
+{
+    $max = max(1, ...$values);
+    $count = count($values);
+    $step = $count > 1 ? 100 / ($count - 1) : 100;
+    $points = [];
+    foreach ($values as $index => $value) {
+        $points[] = round($index * $step, 2) . ',' . round(26 - ($value / $max) * 22, 2);
+    }
+    return '<svg class="fourcms-dash-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+        . '<polyline points="' . implode(' ', $points) . '"/></svg>';
+}
+
+function fourcmsDashboardChart(array $uploads, array $comments): string
+{
+    $max = max(1, max($uploads), max($comments));
+    $count = count($uploads);
+    $width = 720;
+    $height = 230;
+    $left = 34;
+    $bottom = 32;
+    $plotWidth = $width - $left - 12;
+    $plotHeight = $height - $bottom - 14;
+    $slot = $plotWidth / max(1, $count);
+    $bars = '';
+    $labels = '';
+    for ($index = 0; $index < $count; $index++) {
+        $barHeight = ($uploads[$index] / $max) * $plotHeight;
+        $x = $left + $index * $slot + $slot * 0.22;
+        $y = 14 + $plotHeight - $barHeight;
+        $bars .= '<rect x="' . round($x, 1) . '" y="' . round($y, 1) . '" width="' . round($slot * 0.56, 1)
+            . '" height="' . round($barHeight, 1) . '" rx="3" class="fourcms-dash-bar"><title>'
+            . date('d.m.', strtotime('today') - ($count - 1 - $index) * 86400) . ': ' . $uploads[$index]
+            . '</title></rect>';
+        if ($index % 3 === 0 || $index === $count - 1) {
+            $labels .= '<text x="' . round($x + $slot * 0.28, 1) . '" y="' . ($height - 8)
+                . '" text-anchor="middle" class="fourcms-dash-axis">'
+                . date('d.m.', strtotime('today') - ($count - 1 - $index) * 86400) . '</text>';
+        }
+    }
+    $points = [];
+    for ($index = 0; $index < $count; $index++) {
+        $x = $left + $index * $slot + $slot / 2;
+        $y = 14 + $plotHeight - ($comments[$index] / $max) * $plotHeight;
+        $points[] = round($x, 1) . ',' . round($y, 1);
+    }
+    $grid = '';
+    for ($line = 0; $line <= 3; $line++) {
+        $y = 14 + $plotHeight * $line / 3;
+        $grid .= '<line x1="' . $left . '" y1="' . round($y, 1) . '" x2="' . ($width - 12) . '" y2="' . round($y, 1)
+            . '" class="fourcms-dash-grid"/><text x="' . ($left - 8) . '" y="' . round($y + 4, 1)
+            . '" text-anchor="end" class="fourcms-dash-axis">' . round($max * (3 - $line) / 3) . '</text>';
+    }
+    return '<svg class="fourcms-dash-chart" viewBox="0 0 ' . $width . ' ' . $height . '" role="img" aria-label="'
+        . fourcmsAdminEscape(fourcmsDashboardExtraLabels()['chart_label']) . '">'
+        . '<desc>' . fourcmsAdminEscape(fourcmsDashboardExtraLabels()['chart_desc']) . '</desc>'
+        . $grid . $bars . '<polyline points="' . implode(' ', $points) . '" class="fourcms-dash-line"/>'
+        . $labels . '</svg>';
+}
+
 function fourcmsDashboardExtraLabels(): array
 {
     return match (fourcmsAdminLabels()[0]) {
@@ -176,6 +274,11 @@ function fourcmsDashboardExtraLabels(): array
             'latest_media' => 'Neueste Medien', 'latest_members' => 'Neueste Mitglieder',
             'latest_comments' => 'Neueste Kommentare', 'system' => 'Systemzustand',
             'quick_actions' => 'Schnellaktionen', 'no_entries' => 'Noch keine Einträge.', 'comments' => 'Kommentare',
+            'media' => 'Medien', 'thumbs' => 'Vorschauen', 'last30' => '30 T', 'chart_title' => 'Verlauf der letzten 14 Tage', 'chart_label' => 'Uploads und Kommentare der letzten 14 Tage',
+            'chart_desc' => 'Balken zeigen neue Medien, die Linie zeigt neue Kommentare.', 'uploads' => 'Uploads',
+            'comments_series' => 'Kommentare', 'trend' => 'gegenüber den 30 Tagen davor', 'no_trend' => 'kein Vergleich',
+            'attention' => 'Aufmerksamkeit', 'all_clear' => 'Alles im grünen Bereich.', 'storage_used' => 'Belegt', 'pending' => 'Freigaben',
+            'open_gallery' => 'Galerie öffnen',
             'php' => 'PHP', 'database_version' => 'Datenbank', 'server' => 'Webserver',
             'memory' => 'Speicherlimit', 'upload' => 'Upload', 'post' => 'POST',
             'cache' => 'Cache', 'add_image' => 'Medium hinzufügen', 'add_category' => 'Kategorie hinzufügen',
@@ -186,6 +289,11 @@ function fourcmsDashboardExtraLabels(): array
             'latest_media' => 'Medios recientes', 'latest_members' => 'Miembros recientes',
             'latest_comments' => 'Comentarios recientes', 'system' => 'Estado del sistema',
             'quick_actions' => 'Acciones rápidas', 'no_entries' => 'Todavía no hay entradas.', 'comments' => 'Comentarios',
+            'media' => 'Medios', 'thumbs' => 'Vistas previas', 'last30' => '30 d', 'chart_title' => 'Evolución de los últimos 14 días', 'chart_label' => 'Subidas y comentarios de los últimos 14 días',
+            'chart_desc' => 'Las barras muestran medios nuevos; la línea, comentarios nuevos.', 'uploads' => 'Subidas',
+            'comments_series' => 'Comentarios', 'trend' => 'frente a los 30 días anteriores', 'no_trend' => 'sin comparación',
+            'attention' => 'Atención', 'all_clear' => 'Todo correcto.', 'storage_used' => 'Ocupado', 'pending' => 'Aprobaciones',
+            'open_gallery' => 'Abrir galería',
             'php' => 'PHP', 'database_version' => 'Base de datos', 'server' => 'Servidor web',
             'memory' => 'Límite de memoria', 'upload' => 'Subida', 'post' => 'POST',
             'cache' => 'Caché', 'add_image' => 'Añadir medio', 'add_category' => 'Añadir categoría',
@@ -196,6 +304,11 @@ function fourcmsDashboardExtraLabels(): array
             'latest_media' => 'Latest media', 'latest_members' => 'Latest members',
             'latest_comments' => 'Latest comments', 'system' => 'System status',
             'quick_actions' => 'Quick actions', 'no_entries' => 'No entries yet.', 'comments' => 'Comments',
+            'media' => 'Media', 'thumbs' => 'Previews', 'last30' => '30 d', 'chart_title' => 'Last 14 days', 'chart_label' => 'Uploads and comments over the last 14 days',
+            'chart_desc' => 'Bars show new media; the line shows new comments.', 'uploads' => 'Uploads',
+            'comments_series' => 'Comments', 'trend' => 'against the previous 30 days', 'no_trend' => 'no comparison',
+            'attention' => 'Needs attention', 'all_clear' => 'All clear.', 'storage_used' => 'Used', 'pending' => 'Approvals',
+            'open_gallery' => 'Open gallery',
             'php' => 'PHP', 'database_version' => 'Database', 'server' => 'Web server',
             'memory' => 'Memory limit', 'upload' => 'Upload', 'post' => 'POST',
             'cache' => 'Cache', 'add_image' => 'Add media', 'add_category' => 'Add category',
@@ -223,15 +336,18 @@ function fourcmsDashboardRender(): void
     };
     require_once ROOT_PATH . 'includes/db_utils.php';
     $databaseSize = get_database_size();
-    $mediaSize = $size(fourcmsDashboardDirectoryBytes(MEDIA_PATH));
-    $thumbnailSize = $size(fourcmsDashboardDirectoryBytes(THUMB_PATH));
+    $mediaBytes = fourcmsDashboardDirectoryBytes(MEDIA_PATH);
+    $thumbnailBytes = fourcmsDashboardDirectoryBytes(THUMB_PATH);
+    $cacheBytes = fourcmsDashboardDirectoryBytes(defined('CACHE_PATH') ? CACHE_PATH : ROOT_PATH . 'cache/');
+    $mediaSize = $size($mediaBytes);
+    $thumbnailSize = $size($thumbnailBytes);
     $databaseTotal = $size($databaseSize['total'] ?: null);
     $extra = fourcmsDashboardExtraLabels();
     $comments = fourcmsDashboardTableCount(COMMENTS_TABLE);
     $tags = fourcmsDashboardTableCount($table_prefix . 'fourcms_tags');
     $pages = fourcmsDashboardTableCount($table_prefix . 'pages');
     $latestMedia = $latestMembers = $latestComments = [];
-    $result = $site_db->query('SELECT image_id, image_name, image_date, cat_id, image_active FROM ' . IMAGES_TABLE
+    $result = $site_db->query('SELECT image_id, image_name, image_date, cat_id, image_active, image_thumb_file FROM ' . IMAGES_TABLE
         . ' ORDER BY image_date DESC, image_id DESC LIMIT 5');
     while ($row = $site_db->fetch_array($result, 1)) {
         $latestMedia[] = $row;
@@ -253,13 +369,23 @@ function fourcmsDashboardRender(): void
     }
     $site_db->free_result($result);
     $databaseVersion = (string) ($site_db->query_firstrow('SELECT VERSION() AS version')['version'] ?? '');
+    $uploadSeries = fourcmsDashboardSeries(IMAGES_TABLE, 'image_date');
+    $commentSeries = fourcmsDashboardSeries(COMMENTS_TABLE, 'comment_date');
+    $userSeries = fourcmsDashboardSeries(USERS_TABLE, 'user_joindate');
+    [$images30, $imagesPrev, $imagesDelta] = fourcmsDashboardTrend(IMAGES_TABLE, 'image_date');
+    [$comments30, $commentsPrev, $commentsDelta] = fourcmsDashboardTrend(COMMENTS_TABLE, 'comment_date');
+    [$users30, $usersPrev, $usersDelta] = fourcmsDashboardTrend(USERS_TABLE, 'user_joindate');
+    $storageTotal = max(1, (int) $mediaBytes + (int) $thumbnailBytes + (int) $databaseSize['total'] + (int) $cacheBytes);
+    $healthOk = is_writable(ROOT_PATH . ltrim(MEDIA_PATH, '/'))
+        && is_writable(ROOT_PATH . ltrim(THUMB_PATH, '/'))
+        && is_writable(defined('CACHE_PATH') ? CACHE_PATH : ROOT_PATH . 'cache/');
     // Keep meaningful comparisons together. Lists without positive scores
     // remain available below them, without filling the page with empty bars.
     // The ACP shell loads this stylesheet without a version query. Emit the
     // versioned link here so an updated dashboard layout is not masked by a
     // previously cached copy of the stylesheet.
     echo '<link rel="stylesheet" href="'
-        . fourcmsAdminEscape(ROOT_PATH . 'admin/fourcms-admin-dashboard.css?v=494fd22f066c') . '">';
+        . fourcmsAdminEscape(ROOT_PATH . 'admin/fourcms-admin-dashboard.css?v=112c64f1e822') . '">';
     $comparisons = $otherRankings = [];
     foreach (fourcmsDashboardRankings() as $ranking) {
         if ((float) ($ranking[2][0]['score'] ?? 0) > 0) {
@@ -270,69 +396,149 @@ function fourcmsDashboardRender(): void
     }
     ?>
 <div class="fourcms-dashboard">
-    <div class="fourcms-dashboard-start">
-        <section class="card fourcms-dashboard-review" aria-labelledby="dashboard-review"<?= $pending > 0 ? ' data-has-pending' : '' ?>>
-            <div class="card-body">
-                <h2 id="dashboard-review"><?= $escape($pendingLabel) ?> <span class="badge"><?= $pending ?></span></h2>
-                <p><?= $escape($pending === 0 ? $emptyQueue : $reviewQueue) ?></p>
-                <a class="btn" href="<?= fourcmsDashboardHref('validateimages.php?action=validateimages') ?>"><?= $escape($lang['nav_images_validate']) ?> <span aria-hidden="true">&rarr;</span></a>
-            </div>
-        </section>
-        <section class="card fourcms-dashboard-inventory" aria-labelledby="dashboard-stats">
-            <div class="fourcms-dashboard-heading">
-                <h2 id="dashboard-stats"><?= $escape($lang['headline_stats']) ?></h2>
-                <div class="fourcms-dashboard-create">
-                    <a class="btn" href="<?= fourcmsDashboardHref('categories.php?action=addcat') ?>"><span aria-hidden="true">+</span><?= $escape($lang['nav_categories_add']) ?></a>
-                    <a class="btn btn-primary" href="<?= fourcmsDashboardHref('images.php?action=addimages') ?>"><span aria-hidden="true">+</span><?= $escape($lang['nav_images_add']) ?></a>
+    <header class="fourcms-dash-hero">
+        <div>
+            <p class="fourcms-dash-eyebrow">4cms · Administration</p>
+            <p class="fourcms-dash-lead">Kennzahlen, aktuelle Vorgänge und Systemzustand auf einen Blick.</p>
+        </div>
+        <div class="fourcms-dash-hero-actions">
+            <a class="btn" href="<?= fourcmsDashboardHref('index.php', true) ?>"><?= $escape($extra['open_gallery']) ?></a>
+            <a class="btn btn-primary" href="<?= fourcmsDashboardHref('images.php?action=addimages') ?>"><?= $escape($extra['add_image']) ?></a>
+        </div>
+    </header>
+    <section class="fourcms-dash-kpis" aria-label="<?= $escape($lang['headline_stats']) ?>">
+        <?php
+        $kpis = [
+            [$lang['images'], $images, 'images.php?action=modifyimages', $imagesDelta, $uploadSeries,
+                '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.4"/><path d="m4 18 5-5 3 3 4-5 5 6"/>', $images30],
+            [$extra['pending'], $pending, 'validateimages.php?action=validateimages', null, null,
+                '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', null],
+            [$extra['comments'], $comments, 'comments.php?action=modifycomments', $commentsDelta, $commentSeries,
+                '<path d="M21 5v11H10l-5 4v-4H3V5z"/><path d="M7 9h10M7 12h7"/>', $comments30],
+            [$usersLabel, $users, 'users.php?action=modifyusers', $usersDelta, $userSeries,
+                '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/>', $users30],
+            [$lang['categories'], count($cat_cache), 'categories.php?action=modifycats', null, null,
+                '<path d="M3 7h7l2 2h9v10H3z"/>', null],
+            [$extra['tags'], $tags, 'images.php?action=tags', null, null,
+                '<path d="M20 13 13 20 4 11V4h7z"/><circle cx="8.5" cy="8.5" r="1"/>', null],
+            [$extra['pages'], $pages, 'pages.php', null, null,
+                '<path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/>', null],
+        ];
+        $primaryKpis = array_slice($kpis, 0, 4);
+        $secondaryKpis = array_slice($kpis, 4);
+        foreach ($primaryKpis as [$label, $value, $route, $delta, $series, $icon, $current30]):
+            $trendClass = $delta === null ? 'is-neutral' : ($delta > 0 ? 'is-up' : ($delta < 0 ? 'is-down' : 'is-neutral'));
+            $trendText = $delta === null ? ($current30 > 0 ? $current30 . ' · ' . $extra['last30'] : $extra['no_trend']) : (($delta > 0 ? '+' : '') . $delta . ' %');
+        ?>
+            <a class="fourcms-dash-kpi" href="<?= fourcmsDashboardHref($route) ?>">
+                <span class="fourcms-dash-kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><?= $icon ?></svg></span>
+                <span class="fourcms-dash-kpi-copy">
+                    <span class="fourcms-dash-kpi-label"><?= $escape($label) ?></span>
+                    <span class="fourcms-dash-kpi-value"><?= $value ?></span>
+                </span>
+                <span class="fourcms-dash-trend <?= $trendClass ?>" title="<?= $escape($delta === null ? $extra['last30'] : $extra['trend']) ?>"><?= $escape($trendText) ?></span>
+                <?php if ($series !== null): ?><?= fourcmsDashboardSparkline($series) ?><?php endif; ?>
+            </a>
+        <?php endforeach; ?>
+    </section>
+    <section class="fourcms-dash-kpis fourcms-dash-kpis-secondary" aria-label="<?= $escape($extra['quick_actions']) ?>">
+        <?php foreach ($secondaryKpis as [$label, $value, $route, $delta, $series, $icon]): ?>
+            <a class="fourcms-dash-kpi is-compact" href="<?= fourcmsDashboardHref($route) ?>">
+                <span class="fourcms-dash-kpi-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><?= $icon ?></svg></span>
+                <span class="fourcms-dash-kpi-copy">
+                    <span class="fourcms-dash-kpi-label"><?= $escape($label) ?></span>
+                    <span class="fourcms-dash-kpi-value"><?= $value ?></span>
+                </span>
+            </a>
+        <?php endforeach; ?>
+    </section>
+    <div class="fourcms-dash-main">
+        <section class="fourcms-dash-card fourcms-dash-chart-card" aria-labelledby="dashboard-chart-title">
+            <div class="fourcms-dash-card-head">
+                <div>
+                    <h2 id="dashboard-chart-title"><?= $escape($extra['chart_title']) ?></h2>
+                    <p><?= $escape($extra['chart_desc']) ?></p>
+                </div>
+                <div class="fourcms-dash-legend">
+                    <span><i class="is-bar" aria-hidden="true"></i><?= $escape($extra['uploads']) ?></span>
+                    <span><i class="is-line" aria-hidden="true"></i><?= $escape($extra['comments_series']) ?></span>
                 </div>
             </div>
-            <dl class="fourcms-dashboard-counts">
-                <?php foreach ([
-                    [$lang['categories'], count($cat_cache), 'categories.php?action=modifycats'],
-                    [$lang['images'], $images, 'images.php?action=modifyimages'],
-                    [$pendingLabel, $pending, 'validateimages.php?action=validateimages'],
-                    [$extra['comments'], $comments, 'comments.php?action=modifycomments'],
-                    [$usersLabel, $users, 'users.php?action=modifyusers'],
-                    [$extra['tags'], $tags, 'images.php?action=tags'],
-                    [$extra['pages'], $pages, 'pages.php'],
-                ] as [$label, $count, $route]): ?>
-                    <div>
-                        <dt><a href="<?= fourcmsDashboardHref($route) ?>"><?= $escape($label) ?><span aria-hidden="true"> →</span></a></dt>
-                        <dd><?= $count ?></dd>
-                    </div>
-                <?php endforeach; ?>
-            </dl>
+            <?= fourcmsDashboardChart($uploadSeries, $commentSeries) ?>
         </section>
+        <aside class="fourcms-dash-card fourcms-dash-health" aria-labelledby="dashboard-health-title">
+            <div class="fourcms-dash-card-head">
+                <h2 id="dashboard-health-title"><?= $escape($extra['system']) ?></h2>
+                <span class="fourcms-dash-status <?= $healthOk ? 'is-ok' : 'is-warn' ?>"><?= $escape($healthOk ? 'OK' : $extra['attention']) ?></span>
+            </div>
+            <div class="fourcms-dash-storage">
+                <div class="fourcms-dash-storage-bar" aria-hidden="true">
+                    <span class="is-media" style="width:<?= round((int) $mediaBytes / $storageTotal * 100, 1) ?>%"></span>
+                    <span class="is-thumbs" style="width:<?= round((int) $thumbnailBytes / $storageTotal * 100, 1) ?>%"></span>
+                    <span class="is-db" style="width:<?= round((int) $databaseSize['total'] / $storageTotal * 100, 1) ?>%"></span>
+                    <span class="is-cache" style="width:<?= round((int) $cacheBytes / $storageTotal * 100, 1) ?>%"></span>
+                </div>
+                <dl>
+                    <div><dt><i class="is-media" aria-hidden="true"></i><?= $escape($extra['media']) ?></dt><dd><?= $escape($mediaSize) ?></dd></div>
+                    <div><dt><i class="is-thumbs" aria-hidden="true"></i><?= $escape($extra['thumbs']) ?></dt><dd><?= $escape($thumbnailSize) ?></dd></div>
+                    <div><dt><i class="is-db" aria-hidden="true"></i><?= $escape($lang['database']) ?></dt><dd><?= $escape($databaseTotal) ?></dd></div>
+                    <div><dt><i class="is-cache" aria-hidden="true"></i><?= $escape($extra['cache']) ?></dt><dd><?= $escape($size($cacheBytes)) ?></dd></div>
+                </dl>
+            </div>
+            <dl class="fourcms-dash-system-list">
+                <div><dt><?= $escape($extra['php']) ?></dt><dd><?= $escape(PHP_VERSION) ?></dd></div>
+                <div><dt><?= $escape($extra['database_version']) ?></dt><dd><?= $escape($databaseVersion) ?></dd></div>
+                <div><dt><?= $escape($extra['memory']) ?></dt><dd><?= $escape((string) ini_get('memory_limit')) ?></dd></div>
+                <div><dt><?= $escape($extra['upload']) ?></dt><dd><?= $escape((string) ini_get('upload_max_filesize')) ?></dd></div>
+            </dl>
+            <div class="fourcms-dash-actions">
+                <a href="<?= fourcmsDashboardHref('images.php?action=addimages') ?>"><?= $escape($extra['add_image']) ?></a>
+                <a href="<?= fourcmsDashboardHref('categories.php?action=addcat') ?>"><?= $escape($extra['add_category']) ?></a>
+                <a href="<?= fourcmsDashboardHref('validateimages.php?action=validateimages') ?>"><?= $escape($extra['review']) ?></a>
+                <a href="<?= fourcmsDashboardHref('fourcms-admin-maintenance.php') ?>"><?= $escape($extra['maintenance']) ?></a>
+                <a href="<?= fourcmsDashboardHref('pages.php') ?>"><?= $escape($extra['pages']) ?></a>
+                <a href="<?= fourcmsDashboardHref('homeboxes.php') ?>"><?= $escape($extra['boxes']) ?></a>
+            </div>
+        </aside>
     </div>
-    <div class="fourcms-dashboard-columns">
-        <section class="card fourcms-dashboard-panel" aria-labelledby="dashboard-latest-media">
-            <div class="card-body">
-                <h2 id="dashboard-latest-media"><?= $escape($extra['latest_media']) ?></h2>
+    <div class="fourcms-dash-activity">
+        <section class="fourcms-dash-card fourcms-dash-media" aria-labelledby="dashboard-latest-media">
+            <div class="fourcms-dash-card-head"><h2 id="dashboard-latest-media"><?= $escape($extra['latest_media']) ?></h2>
+                <a class="fourcms-dash-link" href="<?= fourcmsDashboardHref('images.php?action=modifyimages') ?>"><?= $escape($lang['images']) ?> <span aria-hidden="true">→</span></a></div>
+            <div class="fourcms-dash-card-body">
                 <?php if ($latestMedia === []): ?>
                     <p class="fourcms-dashboard-muted mb-0"><?= $escape($extra['no_entries']) ?></p>
                 <?php else: ?>
-                    <ul class="fourcms-dashboard-list">
+                    <ul class="fourcms-dash-list fourcms-dash-media-list">
                         <?php foreach ($latestMedia as $item): ?>
+                            <?php $thumb = trim((string) ($item['image_thumb_file'] ?? '')); ?>
                             <li>
-                                <a href="<?= fourcmsDashboardHref('images.php?action=editimage&image_id=' . (int) $item['image_id']) ?>"><?= format_text($item['image_name'], 2) ?></a>
-                                <small>
-                                    <?= $escape($cat_cache[(int) $item['cat_id']]['cat_name'] ?? $lang['categories']) ?>
-                                    · <time datetime="<?= gmdate('c', (int) $item['image_date']) ?>"><?= $escape(format_date($config['date_format'], $item['image_date'])) ?></time>
-                                </small>
+                                <span class="fourcms-dash-thumb" aria-hidden="true">
+                                    <?php $thumbPath = ROOT_PATH . rtrim(THUMB_PATH, '/') . '/' . (int) $item['cat_id'] . '/' . $thumb; ?>
+                                    <?php if ($thumb !== '' && is_file($thumbPath)): ?>
+                                        <img src="<?= $escape(ROOT_PATH . rtrim(THUMB_PATH, '/') . '/' . (int) $item['cat_id'] . '/' . rawurlencode($thumb)) ?>" alt="" width="44" height="44" loading="lazy">
+                                    <?php else: ?>
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.4"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
+                                    <?php endif; ?>
+                                </span>
+                                <span class="fourcms-dash-item-copy">
+                                    <a href="<?= fourcmsDashboardHref('images.php?action=editimage&image_id=' . (int) $item['image_id']) ?>"><?= format_text($item['image_name'], 2) ?></a>
+                                    <small><?= $escape($cat_cache[(int) $item['cat_id']]['cat_name'] ?? $lang['categories']) ?>
+                                        · <time datetime="<?= gmdate('c', (int) $item['image_date']) ?>"><?= $escape(format_date($config['date_format'], $item['image_date'])) ?></time></small>
+                                </span>
                             </li>
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
-                <a class="fourcms-dashboard-more" href="<?= fourcmsDashboardHref('images.php?action=modifyimages') ?>"><?= $escape($lang['images']) ?> <span aria-hidden="true">→</span></a>
             </div>
         </section>
-        <section class="card fourcms-dashboard-panel" aria-labelledby="dashboard-latest-members">
-            <div class="card-body">
+        <section class="fourcms-dash-card" aria-labelledby="dashboard-latest-members">
+            <div class="fourcms-dash-card-body">
                 <h2 id="dashboard-latest-members"><?= $escape($extra['latest_members']) ?></h2>
                 <?php if ($latestMembers === []): ?>
                     <p class="fourcms-dashboard-muted mb-0"><?= $escape($extra['no_entries']) ?></p>
                 <?php else: ?>
-                    <ul class="fourcms-dashboard-list">
+                    <ul class="fourcms-dash-list">
                         <?php foreach ($latestMembers as $member): ?>
                             <li>
                                 <a href="<?= fourcmsDashboardHref('users.php?action=edituser&user_id=' . (int) $member['user_id']) ?>"><?= format_text($member['user_name'], 2) ?></a>
@@ -341,16 +547,16 @@ function fourcmsDashboardRender(): void
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
-                <a class="fourcms-dashboard-more" href="<?= fourcmsDashboardHref('users.php?action=modifyusers') ?>"><?= $escape($usersLabel) ?> <span aria-hidden="true">→</span></a>
+                <a class="fourcms-dash-link" href="<?= fourcmsDashboardHref('users.php?action=modifyusers') ?>"><?= $escape($usersLabel) ?> <span aria-hidden="true">→</span></a>
             </div>
         </section>
-        <section class="card fourcms-dashboard-panel" aria-labelledby="dashboard-latest-comments">
-            <div class="card-body">
+        <section class="fourcms-dash-card" aria-labelledby="dashboard-latest-comments">
+            <div class="fourcms-dash-card-body">
                 <h2 id="dashboard-latest-comments"><?= $escape($extra['latest_comments']) ?></h2>
                 <?php if ($latestComments === []): ?>
                     <p class="fourcms-dashboard-muted mb-0"><?= $escape($extra['no_entries']) ?></p>
                 <?php else: ?>
-                    <ul class="fourcms-dashboard-list">
+                    <ul class="fourcms-dash-list">
                         <?php foreach ($latestComments as $comment): ?>
                             <li>
                                 <a href="<?= fourcmsDashboardHref('comments.php?action=modifycomments') ?>"><?= format_text($comment['comment_headline'] !== '' ? $comment['comment_headline'] : $lang['comments'], 2) ?></a>
@@ -359,48 +565,16 @@ function fourcmsDashboardRender(): void
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
-                <a class="fourcms-dashboard-more" href="<?= fourcmsDashboardHref('comments.php?action=modifycomments') ?>"><?= $escape($extra['comments']) ?> <span aria-hidden="true">→</span></a>
+                <a class="fourcms-dash-link" href="<?= fourcmsDashboardHref('comments.php?action=modifycomments') ?>"><?= $escape($extra['comments']) ?> <span aria-hidden="true">→</span></a>
             </div>
         </section>
     </div>
-    <section class="card fourcms-dashboard-panel fourcms-dashboard-system" aria-labelledby="dashboard-system">
-        <div class="card-body">
-            <div class="fourcms-dashboard-system-grid">
-                <div>
-                    <h2 id="dashboard-system"><?= $escape($extra['system']) ?></h2>
-                    <dl>
-                        <div><dt><?= $escape($extra['php']) ?></dt><dd><?= $escape(PHP_VERSION) ?></dd></div>
-                        <div><dt><?= $escape($extra['database_version']) ?></dt><dd><?= $escape($databaseVersion) ?></dd></div>
-                        <div><dt><?= $escape($extra['server']) ?></dt><dd><?= $escape((string) ($_SERVER['SERVER_SOFTWARE'] ?? '')) ?></dd></div>
-                        <div><dt><?= $escape($extra['memory']) ?></dt><dd><?= $escape((string) ini_get('memory_limit')) ?></dd></div>
-                        <div><dt><?= $escape($extra['upload']) ?></dt><dd><?= $escape((string) ini_get('upload_max_filesize')) ?></dd></div>
-                        <div><dt><?= $escape($extra['post']) ?></dt><dd><?= $escape((string) ini_get('post_max_size')) ?></dd></div>
-                        <div><dt><?= $escape($extra['cache']) ?></dt><dd><?= $escape($size(fourcmsDashboardDirectoryBytes(defined('CACHE_PATH') ? CACHE_PATH : ROOT_PATH . 'cache/'))) ?></dd></div>
-                    </dl>
-                </div>
-                <div>
-                    <h3><?= $escape($extra['quick_actions']) ?></h3>
-                    <div class="fourcms-dashboard-actions">
-                        <a class="btn btn-primary" href="<?= fourcmsDashboardHref('images.php?action=addimages') ?>"><?= $escape($extra['add_image']) ?></a>
-                        <a class="btn" href="<?= fourcmsDashboardHref('categories.php?action=addcat') ?>"><?= $escape($extra['add_category']) ?></a>
-                        <a class="btn" href="<?= fourcmsDashboardHref('validateimages.php?action=validateimages') ?>"><?= $escape($extra['review']) ?></a>
-                        <a class="btn" href="<?= fourcmsDashboardHref('fourcms-admin-maintenance.php') ?>"><?= $escape($extra['maintenance']) ?></a>
-                        <a class="btn" href="<?= fourcmsDashboardHref('pages.php') ?>"><?= $escape($extra['pages']) ?></a>
-                        <a class="btn" href="<?= fourcmsDashboardHref('homeboxes.php') ?>"><?= $escape($extra['boxes']) ?></a>
-                        <a class="btn" href="<?= fourcmsDashboardHref('images.php?action=tags') ?>"><?= $escape($extra['tags']) ?></a>
-                        <a class="btn" href="<?= fourcmsDashboardHref('settings.php') ?>"><?= $escape($extra['settings']) ?></a>
-                        <a class="btn" href="<?= fourcmsDashboardHref('backup.php?action=modifybackups') ?>"><?= $escape($extra['backup']) ?></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
     <section class="card fourcms-dashboard-panel" aria-labelledby="dashboard-storage">
         <details data-dashboard-panel="storage">
             <summary><h2 id="dashboard-storage"><?= $escape($storageLabel) ?></h2></summary>
             <dl class="fourcms-dashboard-storage">
-                <div><dt><?= $escape($lang['media_directory']) ?></dt><dd><?= $escape($mediaSize) ?></dd></div>
-                <div><dt><?= $escape($lang['thumb_directory']) ?></dt><dd><?= $escape($thumbnailSize) ?></dd></div>
+                <div><dt><?= $escape($extra['media']) ?></dt><dd><?= $escape($mediaSize) ?></dd></div>
+                <div><dt><?= $escape($extra['thumbs']) ?></dt><dd><?= $escape($thumbnailSize) ?></dd></div>
                 <div>
                     <dt><?= $escape($lang['database']) ?></dt>
                     <dd>
