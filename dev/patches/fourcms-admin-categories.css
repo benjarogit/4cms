@@ -1493,3 +1493,23 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
         grid-row: 1;
     }
 }
+
+/* Keep the action menu attached to the status line when the row wraps. */
+.fourcms-categories .fourcms-category-side {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    margin-inline-start: auto;
+    min-width: 0;
+}
+
+.fourcms-categories .fourcms-category-side .fourcms-category-status {
+    flex: 0 1 auto;
+    margin-inline-start: 0;
+}
+
+@media (max-width: 480px) {
+    .fourcms-categories .fourcms-category-side {
+        display: contents;
+    }
+}

@@ -632,6 +632,7 @@ function fourcmsCategoryRenderTree(
                             aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
                     </div>
                 </div>
+                <div class="fourcms-category-side">
                 <div class="fourcms-category-status">
                     <span class="fourcms-category-visibility<?= $visibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>">
                         <span class="visually-hidden"><?= $escape($lang['auth_viewcat']) ?> · </span>
@@ -676,6 +677,7 @@ function fourcmsCategoryRenderTree(
                         <a class="fourcms-category-delete-link" href="<?= fourcmsCategoryHref('categories.php?action=removecat' . $query) ?>"><?= $escape($lang['delete']) ?></a>
                     </div>
                 </details>
+                </div>
             </div>
             <?php if ($showReceipt): ?>
                 <div class="fourcms-category-inline-receipt">
