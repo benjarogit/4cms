@@ -6,6 +6,18 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 ## Unreleased
 
+### Finish the category toolbar and editor and unify every ACP card header
+
+The category list and editor now share one visual language. The filter toolbar is a single row of 40 px controls: a search field with its icon, a scope select, a 40 px icon-only reset and one segmented expand/collapse group. Visibility is an icon only, with a distinct shape and colour per level (public, registered, group, administration), a tooltip and the full wording in the accessible name; inherited restrictions remain part of that name. Media status reads as icon plus number; inactive and pending states share the same geometry and keep their links. Text labels remain only for assistive technology, so the row stays quiet.
+
+The category description now uses the same Jodit editor as Pages, with a reduced toolbar limited to formatting and links. Descriptions are stored as sanitized HTML and rendered on the category page in the 4cms theme; legacy templates keep the escaped plain-text variable and RSS receives text only. The hint now explains where the description appears instead of describing the implementation.
+
+Every administration card now uses one header treatment from the shared ACP stylesheet: the same quiet primary tint, hairline rule, rounded top corners and a 15 px/650 title. List, editor, dialog and module cards read as siblings; the per-card blue, green and amber colouring from the first editor pass is gone.
+
+Validation: `dev/tests/category_filter.py` passed on PHP 8.4.28, 8.5.13 and 8.6.0, covering the icon-only visibility and media semantics, the single-row toolbar and the unchanged filtered, empty and invalid states. `dev/tests/category-handle-browser.cjs` passed in Chromium and Firefox at 320 px German and 1440 px English. The editor was rendered through the normal ACP route: Jodit initialises with the reduced toolbar, the sanitized description reaches the category page, and the category, Pages and comments card headers share the measured 15 px/650 title, tint, rule and rounded top corners. No category, ordering, permission or gallery data changed.
+
+Upgrade impact: none; ACP templates, the shared and module stylesheets, the category controller, the new shared HTML allow-list, Jodit assets, the category description variable and regression tests change. No schema, category, permission or gallery data changes. Owner acceptance and a screen-reader pass remain open.
+
 ### Rebuild the ACP category rows on a compact leading rail
 
 The owner rejected the previous category-list appearance. Re-measuring the rendered page showed concrete defects: the script-injected branch toggle sat on top of the 44 px drag handle, the trailing status column reserved 28–34 rem and the media cell 19 rem, so names wrapped to three lines at ordinary widths and the counts drifted far from the title; between 320 and 390 px the status group overflowed the row (the action menu started around x=429 on a 390 px viewport). The sidebar also still repeated “Kategorien verwalten” as a subheading directly above the link with the same label.

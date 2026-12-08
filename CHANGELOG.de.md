@@ -6,6 +6,18 @@ Dieses Changelog dokumentiert die Änderungen der 4cms-Suite für separat bezoge
 
 ## Unveröffentlicht
 
+### Kategorie-Toolbar und Editor fertigstellen und alle ACP-Card-Header vereinheitlichen
+
+Kategorienliste und Editor nutzen jetzt eine gemeinsame Formensprache. Die Filter-Toolbar ist eine Zeile aus 40-Pixel-Steuerelementen: Suchfeld mit Symbol, Bereichsauswahl, 40-Pixel-Zurücksetzen nur als Symbol und eine zusammengefasste Gruppe zum Auf- und Zuklappen. Sichtbarkeit erscheint nur als Symbol mit eigener Form und Farbe je Stufe (öffentlich, angemeldet, Gruppe, Administration), Titel und vollständigem Text im zugänglichen Namen; geerbte Einschränkungen bleiben Teil dieses Namens. Medienstatus liest sich als Symbol plus Zahl; inaktive und offene Zustände teilen dieselbe Geometrie und behalten ihre Links. Textlabels bleiben nur für Hilfstechnik erhalten, damit die Zeile ruhig wirkt.
+
+Die Kategoriebeschreibung nutzt jetzt denselben Jodit-Editor wie Pages, mit reduzierter Toolbar für Formatierung und Links. Beschreibungen werden als bereinigtes HTML gespeichert und im 4cms-Theme auf der Kategorieseite ausgegeben; ältere Themes behalten die maskierte Textvariable, RSS erhält nur Text. Der Hinweis erklärt nun, wo die Beschreibung erscheint, statt die Implementierung zu beschreiben.
+
+Alle Karten in der Verwaltung nutzen jetzt eine Header-Behandlung aus dem gemeinsamen ACP-Stylesheet: dieselbe ruhige Primärtönung, Haarlinie, abgerundeten oberen Ecken und ein 15 px/650 gesetzter Titel. Listen-, Editor-, Dialog- und Modulkarten wirken wie Geschwister; die blau-grün-bernsteinfarbene Einfärbung je Karte aus dem ersten Editor-Durchgang ist entfernt.
+
+Prüfung: `dev/tests/category_filter.py` bestand auf PHP 8.4.28, 8.5.13 und 8.6.0 und deckt die reine Symbol-Darstellung von Sichtbarkeit und Medienstatus, die einzeilige Toolbar sowie die unveränderten Filter-, Leer- und Fehlerzustände ab. `dev/tests/category-handle-browser.cjs` bestand in Chromium und Firefox bei 320 Pixeln auf Deutsch und 1440 auf Englisch. Der Editor wurde über den regulären ACP-Einstieg dargestellt: Jodit startet mit der reduzierten Toolbar, die bereinigte Beschreibung erreicht die Kategorieseite, und Kategorien-, Pages- und Kommentar-Card-Header teilen den gemessenen 15 px/650-Titel, Tönung, Linie und abgerundeten oberen Ecken. Kategorie-, Sortier-, Rechte- und Galeriedaten blieben unverändert.
+
+Upgrade-Wirkung: keine; ACP-Vorlagen, gemeinsames und modulbezogenes Stylesheet, Kategorie-Controller, die neue gemeinsame HTML-Allowlist, Jodit-Assets, die Beschreibungsvariable und Regressionstests ändern sich. Schema, Kategorie-, Rechte- und Galeriedaten bleiben unverändert. Eigentümerabnahme und ein Screenreader-Durchgang bleiben offen.
+
 ### Kategorienzeilen im ACP auf eine kompakte Führungsschiene umbauen
 
 Der Eigentümer hat die vorherige Listenoptik zurückgewiesen. Die erneute Messung der gerenderten Seite zeigte konkrete Fehler: Der per Skript eingefügte Zweig-Schalter lag über dem 44-Pixel-Ziehgriff, die rechte Statusspalte reservierte 28–34 rem und die Medienzelle 19 rem, sodass Namen bei üblichen Breiten auf drei Zeilen umbrachen und die Zähler weit vom Titel abrückten; zwischen 320 und 390 Pixeln lief die Statusgruppe aus der Zeile (das Aktionsmenü begann bei 390 Pixeln etwa bei x=429). Die Seitenleiste zeigte außerdem weiter „Kategorien verwalten“ als Zwischenüberschrift direkt über dem gleichnamigen Link.
