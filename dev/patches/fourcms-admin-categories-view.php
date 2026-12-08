@@ -82,6 +82,7 @@ function fourcmsCategoryViewLabels(): array
             'saved_album' => 'Album öffnen', 'saved_gallery' => 'Gespeichertes Album öffnen (neuer Tab)',
             'details' => 'Name und Beschreibung', 'placement' => 'Platz im Kategoriebaum',
             'hits_hint' => 'Wird bei der öffentlichen Ansicht gezählt; der Wert lässt sich hier korrigieren.',
+            'summary' => 'Überblick', 'column_category' => 'Kategorie', 'column_visibility' => 'Sichtbarkeit', 'column_media' => 'Medien', 'restricted_total' => 'Eingeschränkt',
             'subcategory' => 'Unterkategorie',
         ],
         'spanish' => [
@@ -157,6 +158,7 @@ function fourcmsCategoryViewLabels(): array
             'saved_album' => 'Abrir álbum', 'saved_gallery' => 'Abrir álbum guardado (nueva pestaña)',
             'details' => 'Nombre y descripción', 'placement' => 'Ubicación en la jerarquía',
             'hits_hint' => 'Se cuenta en la vista pública; el valor puede corregirse aquí.',
+            'summary' => 'Resumen', 'column_category' => 'Categoría', 'column_visibility' => 'Visibilidad', 'column_media' => 'Medios', 'restricted_total' => 'Restringidas',
             'subcategory' => 'Subcategoría',
         ],
         default => [
@@ -232,6 +234,7 @@ function fourcmsCategoryViewLabels(): array
             'saved_album' => 'Open album', 'saved_gallery' => 'Open album (saved version, new tab)',
             'details' => 'Name and description', 'placement' => 'Placement in category tree',
             'hits_hint' => 'Counted on the public view; the value can be corrected here.',
+            'summary' => 'Overview', 'column_category' => 'Category', 'column_visibility' => 'Visibility', 'column_media' => 'Media', 'restricted_total' => 'Restricted',
             'subcategory' => 'Subcategory',
         ],
     };
@@ -340,6 +343,7 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
         <?php else: ?>
             <?php
             $images = array_sum(array_column($rows, 'num_images'));
+            $restricted = count(array_filter($rows, static fn (array $row): bool => (int) ($row['view_level'] ?? AUTH_ALL) !== AUTH_ALL));
             ?>
             <div class="fourcms-categories-toolbar">
                 <div class="fourcms-category-toolbar-summary">
@@ -357,6 +361,10 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                             <dd><?php if ($awaiting > 0): ?>
                                 <a href="<?= $review ?>"><?= $awaiting ?><span class="visually-hidden"> · <?= $escape($labels['awaiting']) ?></span></a>
                             <?php else: ?>0<?php endif; ?></dd>
+                        </div>
+                        <div>
+                            <dt><?= $escape($labels['restricted_total']) ?></dt>
+                            <dd><?= $restricted ?></dd>
                         </div>
                     </dl>
                     <a class="btn btn-primary" href="<?= $add ?>"><?= $escape($lang['nav_categories_add']) ?></a>
@@ -477,11 +485,20 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
             <p class="fourcms-category-results mb-0" role="status" aria-atomic="true"
                 data-matches="<?= $escape($labels['matches']) ?>" data-empty="<?= $escape($labels['no_matches']) ?>"></p>
             <p class="fourcms-sort-note" id="fourcms-sort-note" hidden><?= $escape($labels['move_note']) ?></p>
-            <?php fourcmsCategoryRenderTree($children[0] ?? [], $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch, inlineReceipt: $inlineReceipt); ?>
-            <?php if (count($seen) < count($rows)): ?>
-                <h2 class="fourcms-category-unlinked h4 mb-0"><?= $escape($labels['unlinked']) ?></h2>
-                <?php fourcmsCategoryRenderTree(array_keys(array_diff_key($rows, $seen)), $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch, false, $inlineReceipt); ?>
-            <?php endif; ?>
+            <div class="fourcms-category-list">
+                <div class="fourcms-category-columns" aria-hidden="true">
+                    <span class="fourcms-category-column-handle"></span>
+                    <span class="fourcms-category-column-main"><?= $escape($labels['column_category']) ?></span>
+                    <span class="fourcms-category-column-visibility"><?= $escape($labels['column_visibility']) ?></span>
+                    <span class="fourcms-category-column-media"><?= $escape($labels['column_media']) ?></span>
+                    <span class="fourcms-category-column-actions"></span>
+                </div>
+                <?php fourcmsCategoryRenderTree($children[0] ?? [], $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch, inlineReceipt: $inlineReceipt); ?>
+                <?php if (count($seen) < count($rows)): ?>
+                    <h2 class="fourcms-category-unlinked h4 mb-0"><?= $escape($labels['unlinked']) ?></h2>
+                    <?php fourcmsCategoryRenderTree(array_keys(array_diff_key($rows, $seen)), $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch, false, $inlineReceipt); ?>
+                <?php endif; ?>
+            </div>
             <details class="fourcms-category-help">
                 <summary>
                     <svg class="fourcms-category-help-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -601,8 +618,28 @@ function fourcmsCategoryRenderTree(
             data-target-revision="<?= fourcmsCategoryTargetRevision($rows, $children, $id) ?>"<?php endif; ?>>
             <div class="fourcms-category-row">
                 <div class="fourcms-category-info">
-                    <a class="fourcms-category-name"<?= $showReceipt ? ' id="category-name-' . $id . '"' : '' ?> href="<?= fourcmsCategoryHref('categories.php?action=editcat' . $query) ?>"><?= $escape($name) ?></a>
-                    <span class="fourcms-category-id">#<?= $id ?></span>
+                    <div class="fourcms-category-name-line">
+                        <a class="fourcms-category-name"<?= $showReceipt ? ' id="category-name-' . $id . '"' : '' ?> href="<?= fourcmsCategoryHref('categories.php?action=editcat' . $query) ?>"><?= $escape($name) ?></a>
+                        <span class="fourcms-category-id">#<?= $id ?></span>
+                        <?php if (($childCount = count($children[$id] ?? [])) > 0): ?>
+                            <span class="fourcms-category-subcount"><?= $childCount ?> <?= $escape($childCount === 1 ? $labels['subcategory'] : $lang['sub_categories']) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="fourcms-category-meta-line">
+                        <?php
+                        $description = trim(preg_replace('/\s+/u', ' ', (string) ($row['cat_description'] ?? '')));
+                        if ($description !== '') {
+                            if (preg_match('/\A.{0,96}/us', $description, $excerpt) === 1) {
+                                $description = $excerpt[0] . ($excerpt[0] === $description ? '' : '…');
+                            }
+                            ?>
+                            <span class="fourcms-category-description"><?= $escape($description) ?></span>
+                        <?php } ?>
+                        <button type="button" class="btn btn-sm fourcms-category-locate" hidden
+                            aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
+                    </div>
+                </div>
+                <div class="fourcms-category-visibility-cell">
                     <span class="fourcms-category-visibility<?= $visibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>">
                         <span class="visually-hidden"><?= $escape($lang['auth_viewcat']) ?> · </span>
                         <?= $escape($access[$visibility] ?? $labels['view_unknown']) ?>
@@ -610,29 +647,24 @@ function fourcmsCategoryRenderTree(
                             <span class="fourcms-category-inherited"><?= $escape($labels['view_inherited']) ?></span>
                         <?php endif; ?>
                     </span>
-                    <?php if (($childCount = count($children[$id] ?? [])) > 0): ?>
-                        <span class="fourcms-category-subcount"><?= $childCount ?> <?= $escape($childCount === 1 ? $labels['subcategory'] : $lang['sub_categories']) ?></span>
+                </div>
+                <div class="fourcms-category-media-cell">
+                    <a class="fourcms-category-count" href="<?= fourcmsCategoryHref('images.php?action=findimages' . $query) ?>">
+                        <strong><?= $total ?></strong> <span><?= $escape($lang[$total === 1 ? 'image' : 'images']) ?></span>
+                        <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
+                    </a>
+                    <?php if ($inactive): ?>
+                        <span class="fourcms-category-state fourcms-category-inactive">
+                            <?= $escape($labels['inactive']) ?> <?= $inactive ?>
+                            <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
+                        </span>
                     <?php endif; ?>
-                    <div class="fourcms-category-inventory">
-                        <a class="fourcms-category-count" href="<?= fourcmsCategoryHref('images.php?action=findimages' . $query) ?>">
-                            <strong><?= $total ?></strong> <span><?= $escape($lang[$total === 1 ? 'image' : 'images']) ?></span>
+                    <?php if ($pendingCount): ?>
+                        <a class="fourcms-category-state fourcms-category-pending" href="<?= fourcmsCategoryHref('validateimages.php?action=validateimages' . $query) ?>">
+                            <?= $escape($labels['awaiting']) ?> <?= $pendingCount ?>
                             <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
                         </a>
-                        <?php if ($inactive): ?>
-                            <span class="fourcms-category-state fourcms-category-inactive">
-                                <?= $escape($labels['inactive']) ?> <?= $inactive ?>
-                                <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
-                            </span>
-                        <?php endif; ?>
-                        <?php if ($pendingCount): ?>
-                            <a class="fourcms-category-state fourcms-category-pending" href="<?= fourcmsCategoryHref('validateimages.php?action=validateimages' . $query) ?>">
-                                <?= $escape($labels['awaiting']) ?> <?= $pendingCount ?>
-                                <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
-                            </a>
-                        <?php endif; ?>
-                    </div>
-                    <button type="button" class="btn btn-sm fourcms-category-locate" hidden
-                        aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
+                    <?php endif; ?>
                 </div>
                 <details class="fourcms-category-menu" name="fourcms-category-actions">
                     <summary class="btn btn-sm" aria-label="<?= $escape($labels['actions'] . ': ' . $name) ?>" title="<?= $escape($labels['actions']) ?>">
@@ -789,6 +821,7 @@ function fourcmsCategoryForm(
     $escape = 'fourcmsAdminEscape';
     $labels = fourcmsCategoryViewLabels();
     $id = (int) $values['cat_id'];
+    fourcmsCategoryInventory($rows);
     $selectedParent = (int) $values['cat_parent_id'];
     $levels = fourcmsCategoryViewLevels($rows);
     $lostParent = fourcmsCategoryId($lostPlacement['cat_parent_id'] ?? null, true);
@@ -895,6 +928,34 @@ function fourcmsCategoryForm(
                 <?php endif; ?>
                 <a class="btn" href="<?= fourcmsCategoryHref('images.php?action=addimages&cat_id=' . $id . '#image-create-batch') ?>"><?= $escape($lang['nav_images_add']) ?></a>
             </nav>
+        <?php endif; ?>
+        <?php if ($editing): ?>
+            <?php
+            $summaryRow = $rows[$id];
+            $summaryVisibility = (int) ($summaryRow['view_level'] ?? $levels[$id] ?? AUTH_ALL);
+            $summaryStats = [
+                [$lang['images'], (int) ($summaryRow['num_images'] ?? 0)],
+                [$labels['inactive'], (int) ($summaryRow['inactive_images'] ?? 0)],
+                [$labels['awaiting'], (int) ($summaryRow['pending_images'] ?? 0)],
+                [$lang['sub_categories'], count($children[$id] ?? [])],
+            ];
+            ?>
+            <section class="fourcms-category-summary" aria-label="<?= $escape($labels['summary']) ?>">
+                <div class="fourcms-category-summary-state">
+                    <span class="fourcms-category-summary-caption"><?= $escape($labels['column_visibility']) ?></span>
+                    <span class="fourcms-category-visibility<?= $summaryVisibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>">
+                        <?= $escape($access[$summaryVisibility] ?? $labels['view_unknown']) ?>
+                    </span>
+                </div>
+                <dl class="fourcms-category-summary-stats">
+                    <?php foreach ($summaryStats as [$statLabel, $statValue]): ?>
+                        <div>
+                            <dt><?= $escape($statLabel) ?></dt>
+                            <dd><?= $statValue ?></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
+            </section>
         <?php endif; ?>
         <form class="fourcms-category-form" method="post" action="<?= fourcmsCategoryHref('categories.php?action=' . $action) ?>"
             <?php if ($editing): ?>data-category-original-parent="<?= (int) $rows[$id]['cat_parent_id'] ?>"<?php endif; ?>>
