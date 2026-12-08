@@ -816,9 +816,9 @@ try {
         await page("Page.navigate", { url: home });
         await expect("document.querySelector('[data-gallery-theme-control]')?.hidden === false");
         await evaluate(`(() => {
-            const select = document.querySelector('select[data-gallery-theme]');
-            select.value = '${choice}';
-            select.dispatchEvent(new Event('change'));
+            const input = document.querySelector('input[data-gallery-theme][value="${choice}"]');
+            input.checked = true;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
         })()`);
         await expect(scheme + " === " + JSON.stringify(choice === "system" ? os : choice));
         await expect("!document.cookie.includes('fourcms_gallery_palette=')");
@@ -838,7 +838,7 @@ try {
     await evaluate("localStorage.setItem('fourcms.gallery.theme', 'dark')");
     await prefer("light");
     await page("Page.navigate", { url: home });
-    await expect("document.querySelector('select[data-gallery-theme]')?.value === 'dark'");
+    await expect("document.querySelector('input[data-gallery-theme][value=\"dark\"]')?.checked === true");
     await page("Page.navigate", { url: notice });
     await expect("document.querySelector('.fourcms-recovery-main') && document.documentElement.dataset.galleryTheme === 'dark'");
     await expect(scheme + " === 'dark'");

@@ -39,13 +39,26 @@ foreach (split_sql_dump(str_replace('4images_', 'fixture_', $sql)) as $statement
 }
 
 $tableSql = 'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()';
-check(scalar($db, $tableSql) === 15, 'Wrong table count.');
-check(scalar($db, $tableSql . " AND TABLE_COLLATION = 'utf8mb4_unicode_520_ci'") === 15,
+check(scalar($db, $tableSql) === 16, 'Wrong table count.');
+check(scalar($db, $tableSql . " AND TABLE_COLLATION = 'utf8mb4_unicode_520_ci'") === 16,
     'Some tables did not use the explicit Unicode collation.');
-check(scalar($db, $tableSql . " AND ENGINE = 'InnoDB' AND ROW_FORMAT = 'Dynamic'") === 2,
-    'Expected two InnoDB tables with dynamic row format.');
+check(scalar($db, $tableSql . " AND ENGINE = 'InnoDB' AND ROW_FORMAT = 'Dynamic'") === 3,
+    'Expected three InnoDB tables with dynamic row format.');
 check(scalar($db, $tableSql . " AND TABLE_NAME = 'fixture_sessions' AND ENGINE = 'MEMORY'") === 1,
     'Expected the original MEMORY engine for sessions.');
+check(scalar($db, "SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'fixture_users'
+      AND COLUMN_NAME = 'user_language'") === 1,
+    'Member language preference column is missing.');
+$db->execute_query("INSERT INTO fixture_users (user_id,user_name) VALUES (2,?)", ['Language default fixture']);
+check(scalar($db, 'SELECT user_language FROM fixture_users WHERE user_id = 2') === '',
+    'Member language preference did not default to no saved choice.');
+$db->execute_query('DELETE FROM fixture_users WHERE user_id = 2');
+check(scalar($db, "SELECT COUNT(*) FROM information_schema.STATISTICS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'fixture_pages'
+      AND INDEX_NAME = 'page_slug' AND NON_UNIQUE = 0 AND SUB_PART IS NULL") === 1,
+    'Pages slug is not protected by a full unique index.');
+check(scalar($db, 'SELECT COUNT(*) FROM fixture_pages') === 0, 'Fresh Pages table must be empty.');
 
 $indexes = "SELECT COUNT(*) FROM information_schema.STATISTICS
     WHERE TABLE_SCHEMA = DATABASE() AND SUB_PART IS NULL
@@ -67,5 +80,5 @@ check(scalar($db, 'SELECT user_id FROM fixture_users WHERE user_name = ?', ['TES
     && scalar($db, 'SELECT user_id FROM fixture_users WHERE user_name = ?', ['TEST 😁']) === null,
     'The username comparison lost case insensitivity or supplementary-character distinctions.');
 
-printf("PHP %s / MariaDB %s: 15 tables, full indexes and four-byte Unicode checks passed.\n",
+printf("PHP %s / MariaDB %s: 16 tables, Pages/user-language schema, full indexes and four-byte Unicode checks passed.\n",
     PHP_VERSION, $db->server_info);

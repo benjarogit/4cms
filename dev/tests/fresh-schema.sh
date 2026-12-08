@@ -26,7 +26,7 @@ for attempt in {1..30}; do
             --mount "type=bind,source=$site/data/database/default/mysqli_default.sql,target=/fixture/mysqli_default.sql,readonly" \
             "$php_image" -d error_reporting=-1 < "$root/dev/tests/fresh-schema.php")
         printf '%s\n' "$result"
-        [[ "$result" == "PHP "*" / MariaDB "*": 15 tables, full indexes and four-byte Unicode checks passed." ]]
+        [[ "$result" == "PHP "*" / MariaDB "*": 16 tables, Pages/user-language schema, full indexes and four-byte Unicode checks passed." ]]
         exit
     fi
     sleep 1

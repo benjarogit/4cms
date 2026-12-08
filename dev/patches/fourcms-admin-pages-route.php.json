@@ -1,0 +1,11 @@
+{
+  "path": "admin/pages.php",
+  "after": "3bf3ba140891260be30562f59e040139d82f393362847ec1c2f1b63eba2761ef",
+  "source": "fourcms-admin-pages-route.php",
+  "replaceInputs": [
+    "0d3e4beec7ca8afbc31771be014f5c027f503e17bed50c84247a21b58a98fbf7",
+    "b61f22cb43f981607c3e27028ee2b786117a24a10e0e6be9b0589a81a189638b",
+    "7a674de4758e6a457e5f16940e06b07e41dcc8b6aadef56940455307283b7840"
+  ],
+  "createIfMissing": true
+}

@@ -344,6 +344,13 @@ function fourcmsGalleryPageSize(mixed $value): ?int {
 function show_image($image_row, $mode = "", $show_link = 1, $detailed_view = 0, $detail_args = "", ?string $homeShelf = null) {
   global $self_url, $site_template, $site_sess, $user_info, $config, $cat_cache, $lang, $additional_image_fields, $user_table_fields, $url_show_profile;
 
+  if (function_exists('fourcmsSeoSlug')) {
+    $GLOBALS['fourcms_seo_media_names'][(int) $image_row['image_id']] = (string) $image_row['image_name'];
+    if (isset($image_row[$user_table_fields['user_name']]) && (int) $image_row['user_id'] > GUEST) {
+      $GLOBALS['fourcms_seo_user_names'][(int) $image_row['user_id']] = (string) $image_row[$user_table_fields['user_name']];
+    }
+  }
+
   $is_new = ($image_row['image_date'] >= (time() - 60 * 60 * 24 * $config['new_cutoff'])) ? 1 : 0;
   $description = (!empty($image_row['image_description'])) ? format_text($image_row['image_description'], 1, 0, 1) : REPLACE_EMPTY;
 

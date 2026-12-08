@@ -1,0 +1,6 @@
+{
+  "path": "includes/fourcms-language.php",
+  "after": "4bf6b55fa4093371b34e51a86e434e6cd34411e2cd0d7f1923264c6caf5e847c",
+  "source": "fourcms-language.php",
+  "createIfMissing": true
+}

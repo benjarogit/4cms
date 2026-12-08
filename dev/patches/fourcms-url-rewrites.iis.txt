@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <!-- Draft only: not validated on Windows/IIS. -->
+  <system.webServer>
+    <rewrite>
+      <rules>
+        <rule name="4cms preserve existing files and directories" stopProcessing="true">
+          <match url=".*" />
+          <conditions logicalGrouping="MatchAny">
+            <add input="{REQUEST_FILENAME}" matchType="IsFile" />
+            <add input="{REQUEST_FILENAME}" matchType="IsDirectory" />
+          </conditions>
+          <action type="None" />
+        </rule>
+        <rule name="4cms home" stopProcessing="true">
+          <match url="^$" />
+          <action type="Rewrite" url="index.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms categories" stopProcessing="true">
+          <match url="^categories/?$" />
+          <action type="Rewrite" url="index.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms search" stopProcessing="true">
+          <match url="^search/?$" />
+          <action type="Rewrite" url="search.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms ranking" stopProcessing="true">
+          <match url="^top/(hits|rating|votes|downloads)/?$" />
+          <action type="Rewrite" url="top.php?rank={R:1}" appendQueryString="true" />
+        </rule>
+        <rule name="4cms rankings" stopProcessing="true">
+          <match url="^top/?$" />
+          <action type="Rewrite" url="top.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms lightbox" stopProcessing="true">
+          <match url="^lightbox/?$" />
+          <action type="Rewrite" url="lightbox.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms login" stopProcessing="true">
+          <match url="^login/?$" />
+          <action type="Rewrite" url="login.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms registration" stopProcessing="true">
+          <match url="^register/?$" />
+          <action type="Rewrite" url="register.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms logout" stopProcessing="true">
+          <match url="^logout/?$" />
+          <action type="Rewrite" url="logout.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms language" stopProcessing="true">
+          <match url="^language/?$" />
+          <action type="Rewrite" url="language.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms rss" stopProcessing="true">
+          <match url="^rss/?$" />
+          <action type="Rewrite" url="rss.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms captcha" stopProcessing="true">
+          <match url="^captcha/?$" />
+          <action type="Rewrite" url="captcha.php" appendQueryString="true" />
+        </rule>
+        <rule name="4cms account" stopProcessing="true">
+          <match url="^account/?$" />
+          <action type="Rewrite" url="member.php?action=editprofile" appendQueryString="true" />
+        </rule>
+        <rule name="4cms lost password" stopProcessing="true">
+          <match url="^account/lost-password/?$" />
+          <action type="Rewrite" url="member.php?action=lostpassword" appendQueryString="true" />
+        </rule>
+        <rule name="4cms upload" stopProcessing="true">
+          <match url="^account/upload/?$" />
+          <action type="Rewrite" url="member.php?action=uploadform" appendQueryString="true" />
+        </rule>
+        <rule name="4cms upload submit" stopProcessing="true">
+          <match url="^account/upload/save/?$" />
+          <action type="Rewrite" url="member.php?action=uploadimage" appendQueryString="true" />
+        </rule>
+        <rule name="4cms upload receipt" stopProcessing="true">
+          <match url="^account/upload/receipt/?$" />
+          <action type="Rewrite" url="member.php?action=uploadreceipt" appendQueryString="true" />
+        </rule>
+        <rule name="4cms contributor receipt" stopProcessing="true">
+          <match url="^account/submission/receipt/?$" />
+          <action type="Rewrite" url="member.php?action=contributorreceipt" appendQueryString="true" />
+        </rule>
+        <rule name="4cms profile update" stopProcessing="true">
+          <match url="^account/profile/update/?$" />
+          <action type="Rewrite" url="member.php?action=updateprofile" appendQueryString="true" />
+        </rule>
+        <rule name="4cms password update" stopProcessing="true">
+          <match url="^account/password/update/?$" />
+          <action type="Rewrite" url="member.php?action=updatepassword" appendQueryString="true" />
+        </rule>
+        <rule name="4cms password reset" stopProcessing="true">
+          <match url="^account/password/reset/?$" />
+          <action type="Rewrite" url="member.php?action=passwordreset" appendQueryString="true" />
+        </rule>
+        <rule name="4cms password reset request" stopProcessing="true">
+          <match url="^account/password/reset-request/?$" />
+          <action type="Rewrite" url="member.php?action=sendpassword" appendQueryString="true" />
+        </rule>
+        <rule name="4cms edit media" stopProcessing="true">
+          <match url="^account/media/edit/?$" />
+          <action type="Rewrite" url="member.php?action=editimage" appendQueryString="true" />
+        </rule>
+        <rule name="4cms update media" stopProcessing="true">
+          <match url="^account/media/update/?$" />
+          <action type="Rewrite" url="member.php?action=updateimage" appendQueryString="true" />
+        </rule>
+        <rule name="4cms remove media" stopProcessing="true">
+          <match url="^account/media/remove/?$" />
+          <action type="Rewrite" url="member.php?action=removeimage" appendQueryString="true" />
+        </rule>
+        <rule name="4cms delete media" stopProcessing="true">
+          <match url="^account/media/delete/?$" />
+          <action type="Rewrite" url="member.php?action=deleteimage" appendQueryString="true" />
+        </rule>
+        <rule name="4cms edit comment" stopProcessing="true">
+          <match url="^account/comments/edit/?$" />
+          <action type="Rewrite" url="member.php?action=editcomment" appendQueryString="true" />
+        </rule>
+        <rule name="4cms update comment" stopProcessing="true">
+          <match url="^account/comments/update/?$" />
+          <action type="Rewrite" url="member.php?action=updatecomment" appendQueryString="true" />
+        </rule>
+        <rule name="4cms remove comment" stopProcessing="true">
+          <match url="^account/comments/remove/?$" />
+          <action type="Rewrite" url="member.php?action=removecomment" appendQueryString="true" />
+        </rule>
+        <rule name="4cms delete comment" stopProcessing="true">
+          <match url="^account/comments/delete/?$" />
+          <action type="Rewrite" url="member.php?action=deletecomment" appendQueryString="true" />
+        </rule>
+        <rule name="4cms contact" stopProcessing="true">
+          <match url="^contact/?$" />
+          <action type="Rewrite" url="member.php?action=mailform" appendQueryString="true" />
+        </rule>
+        <rule name="4cms album" stopProcessing="true">
+          <match url="^album/([0-9]+)(-([a-z0-9-]+))?/?$" />
+          <action type="Rewrite" url="categories.php?cat_id={R:1}&amp;fourcms_slug={R:3}" appendQueryString="true" />
+        </rule>
+        <rule name="4cms media" stopProcessing="true">
+          <match url="^media/([0-9]+)(-([a-z0-9-]+))?/?$" />
+          <action type="Rewrite" url="details.php?image_id={R:1}&amp;fourcms_slug={R:3}" appendQueryString="true" />
+        </rule>
+        <rule name="4cms user" stopProcessing="true">
+          <match url="^user/([0-9]+)(-([a-z0-9-]+))?/?$" />
+          <action type="Rewrite" url="member.php?action=showprofile&amp;user_id={R:1}&amp;fourcms_slug={R:3}" appendQueryString="true" />
+        </rule>
+        <rule name="4cms postcards" stopProcessing="true">
+          <match url="^postcards/([0-9]+)(-([a-z0-9-]+))?/?$" />
+          <action type="Rewrite" url="postcards.php?image_id={R:1}&amp;fourcms_slug={R:3}" appendQueryString="true" />
+        </rule>
+        <rule name="4cms download" stopProcessing="true">
+          <match url="^download/([0-9]+)/?$" />
+          <action type="Rewrite" url="download.php?image_id={R:1}" appendQueryString="true" />
+        </rule>
+        <rule name="4cms thumbnail" stopProcessing="true">
+          <match url="^thumbnail/([0-9]+)/?$" />
+          <action type="Rewrite" url="thumbnail.php?image_id={R:1}" appendQueryString="true" />
+        </rule>
+        <rule name="4cms editorial Page" stopProcessing="true">
+          <match url="^([a-z0-9][a-z0-9-]*)/?$" />
+          <action type="Rewrite" url="pages.php?slug={R:1}" appendQueryString="true" />
+        </rule>
+      </rules>
+    </rewrite>
+  </system.webServer>
+</configuration>

@@ -42,6 +42,9 @@ function fourcmsSetupViewCopy(string $lang): array
             'enabled' => 'Aktiv',
             'disabled' => 'Deaktiviert',
             'formats' => 'GD zum Lesen und Schreiben',
+            'pages_dom' => 'Sichere Pages-Inhalte (PHP ext-dom)',
+            'pages_dom_ready' => 'Verfügbar',
+            'pages_dom_missing' => 'Pages bleiben deaktiviert, bis ext-dom installiert ist.',
             'unsupported' => 'Nicht verfügbar',
             'directories' => 'Medienordner',
             'writable' => 'Beschreibbar',
@@ -142,7 +145,10 @@ function fourcmsSetupViewCopy(string $lang): array
         'uploads' => 'PHP file uploads',
         'enabled' => 'Enabled',
         'disabled' => 'Disabled',
-        'formats' => 'GD read and write support',
+            'formats' => 'GD read and write support',
+            'pages_dom' => 'Safe Pages content (PHP ext-dom)',
+            'pages_dom_ready' => 'Available',
+            'pages_dom_missing' => 'Pages remain disabled until ext-dom is installed.',
         'unsupported' => 'Unavailable',
         'directories' => 'Media directories',
         'writable' => 'Writable',
@@ -272,6 +278,12 @@ function fourcmsSetupViewMedia(array $media, array $copy): void
                 <dt><?= $escape($copy['uploads']) ?></dt>
                 <dd class="fourcms-setup-check-state fourcms-setup-check-<?= $media['uploads'] ? 'ready' : 'advisory' ?>">
                     <?= $escape($copy[$media['uploads'] ? 'enabled' : 'disabled']) ?>
+                </dd>
+            </div>
+            <div>
+                <dt><?= $escape($copy['pages_dom']) ?></dt>
+                <dd class="fourcms-setup-check-state fourcms-setup-check-<?= $media['pages_dom'] ? 'ready' : 'advisory' ?>">
+                    <?= $escape($media['pages_dom'] ? $copy['pages_dom_ready'] : $copy['pages_dom_missing']) ?>
                 </dd>
             </div>
         </dl>

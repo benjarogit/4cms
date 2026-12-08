@@ -1,0 +1,6 @@
+{
+  "path": "web.config",
+  "after": "1f620944c88762934364b1872e03484c997aa6040fcab0a349809bc802027d97",
+  "source": "fourcms-url-rewrites.iis.txt",
+  "createIfMissing": true
+}

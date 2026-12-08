@@ -37,9 +37,9 @@ async function categoryChecks(page, width, theme, system) {
     await page.goto(categoryUrl(3));
     await page.goto(categoryUrl(3));
     await page.waitForSelector(".fourcms-gallery-category-page");
-    const themeControl = page.locator("select[data-gallery-theme]");
-    await themeControl.waitFor({ state: "visible" });
-    await themeControl.selectOption(theme);
+    const themeControl = page.locator(`input[data-gallery-theme][value="${theme}"]`);
+    await themeControl.waitFor({ state: "attached" });
+    await themeControl.check();
     const expectedScheme = theme === "system" ? system : theme;
     assert.equal(await page.locator("html").getAttribute("data-fourcms-gallery-mode"), theme);
     assert.equal(await page.locator("html").getAttribute("data-gallery-theme"), expectedScheme);

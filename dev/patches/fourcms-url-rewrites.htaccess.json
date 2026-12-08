@@ -1,0 +1,6 @@
+{
+  "path": ".htaccess",
+  "after": "cf38509baea324724d7cbc7f396d71ac4983e031148b0aa9a8da0767ef64c3a5",
+  "source": "fourcms-url-rewrites-apache.txt",
+  "createIfMissing": true
+}

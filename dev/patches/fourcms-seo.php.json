@@ -1,0 +1,6 @@
+{
+  "path": "includes/fourcms-seo.php",
+  "after": "89f95e91743bb0b63f8ab198b017bc19f9ed6efffe8a9f3b0a31ad7a6ae43f1e",
+  "source": "fourcms-seo.php",
+  "createIfMissing": true
+}

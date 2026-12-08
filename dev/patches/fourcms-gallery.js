@@ -8,6 +8,7 @@
     let mode = "system";
     let transient = false;
     let selector;
+    let themeInputs = [];
 
     const fold = text => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ß", "ss");
 
@@ -303,6 +304,9 @@
         root.dataset.fourcmsGalleryMode = mode;
         if (selector) {
             selector.value = mode;
+        }
+        for (const input of themeInputs) {
+            input.checked = input.value === mode;
         }
     }
 
@@ -804,18 +808,28 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        selector = document.querySelector("select[data-gallery-theme]");
-        const control = selector?.closest("[data-gallery-theme-control]");
+        const control = document.querySelector("[data-gallery-theme-control]");
         if (control) {
+            selector = control.querySelector("select[data-gallery-theme]");
+            themeInputs = [...control.querySelectorAll("input[type=radio][data-gallery-theme]")];
             apply();
             control.hidden = false;
-            selector.addEventListener("change", () => {
+            selector?.addEventListener("change", () => {
                 if (modes.has(selector.value)) {
                     mode = selector.value;
                     store(mode);
                 }
                 apply();
             });
+            for (const input of themeInputs) {
+                input.addEventListener("change", () => {
+                    if (input.checked && modes.has(input.value)) {
+                        mode = input.value;
+                        store(mode);
+                    }
+                    apply();
+                });
+            }
         }
 
         const menu = document.querySelector(".fourcms-gallery-nav");
@@ -853,7 +867,8 @@
         enableHeaderSearch(entries);
         enableAlbumFilter(panel, entries);
         const disclosures = [...document.querySelectorAll(
-            ".fourcms-gallery-header-search, .fourcms-gallery-category-nav, .fourcms-detail-download-options",
+            ".fourcms-gallery-header-search, .fourcms-gallery-user-panel, .fourcms-gallery-category-nav, "
+                + ".fourcms-language-selector, .fourcms-detail-download-options",
         )];
         for (const disclosure of disclosures) {
             const toggle = disclosure.querySelector("summary");

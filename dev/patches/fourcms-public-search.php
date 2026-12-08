@@ -50,6 +50,7 @@ function fourcmsPublicSearchSuggestionsRespond(mixed $value): never
         $results = [];
         while ($row = $rows->fetch_assoc()) {
             $id = (int) $row['image_id'];
+            $GLOBALS['fourcms_seo_media_names'][$id] = (string) $row['image_name'];
             $file = $row['image_thumb_file'];
             // Only offer the stored thumbnail in its category directory.
             $directory = THUMB_PATH . '/' . (int) $row['cat_id'];

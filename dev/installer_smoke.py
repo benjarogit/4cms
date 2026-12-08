@@ -18,6 +18,7 @@ import secrets
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 import zipfile
@@ -10752,10 +10753,212 @@ def check_admin_user_deletion(request, query, site, admin_password, read_only):
           f'DELETE FROM fixture_users WHERE user_id={user_other};')
 
 
+def check_pages_language(request, query, web, apache_rewrite=False):
+    admin_jar = "/tmp/setup-test.cookies"
+    page_slug = "qa-pages-i53-20261208"
+    page_id = None
+
+    def page_form(record_id=None):
+        route = "/admin/pages.php" + ("" if record_id is None else "?id=" + str(record_id))
+        status, body, _ = request(route, jar=admin_jar)
+        require(status == 200 and "Pages" in body and "fourcms-page-content-en" in body,
+                "The Pages manager did not open through its ACP route.")
+        return body, FormValue("__csrf", body).value
+
+    def save_page(body, token, *, active="1", content_en=None, content_de=None):
+        return request("/admin/pages.php", {
+            "page_action": "save", "id": str(page_id or ""),
+            "updated_at": FormValue("updated_at", body).value or "",
+            "slug": page_slug, "title_en": "Privacy & Safety", "title_de": "Datenschutz & Sicherheit",
+            "content_en": content_en if content_en is not None else
+                '<h2 onclick="runBadCode()">Details</h2><p>English <strong>content</strong> '
+                '<script>runBadCode()</script><a href="javascript:alert(1)" onclick="runBadCode()">unsafe</a>'
+                '<a href="https://example.invalid/policy" target="_blank">safe link</a></p>',
+            "content_de": content_de if content_de is not None else '<p>Grüße aus Berlin.</p>',
+            "active": active, "__csrf": token,
+        }, jar=admin_jar)
+
+    try:
+        page_body, csrf = page_form()
+        require(csrf, "The Pages form did not have a CSRF token.")
+        status, result, _ = save_page(page_body, csrf)
+        require(status == 302, "The Pages editor did not save its bilingual draft.")
+        page_id = query(f"SELECT page_id FROM fixture_pages WHERE page_slug='{page_slug}';")
+        require(page_id.isdigit(), "The Pages save did not create its record.")
+        stored = query(f"SELECT page_content_en FROM fixture_pages WHERE page_id={page_id};")
+        safe_markers = [
+            "<script" not in stored.lower(), "onclick" not in stored.lower(),
+            "javascript:" not in stored.lower(), "<h2>Details</h2>" in stored,
+            '<a href="https://example.invalid/policy">safe link</a>' in stored,
+        ]
+        require(all(safe_markers),
+                "The server-side Pages sanitizer checks " + repr(safe_markers) + " failed: " + repr(stored))
+
+        reopened, token = page_form(page_id)
+        reopen_checks = [
+            FormValue("slug", reopened).value == page_slug, "Privacy &amp; Safety" in reopened,
+            "&lt;h2&gt;Details&lt;/h2&gt;" in reopened, "fourcms-jodit.js" in reopened,
+            "fourcms-jodit.css" in reopened,
+        ]
+        require(all(reopen_checks),
+                "The saved Pages record did not reopen with localized field values and its local editor assets.")
+        status, public, _ = request("/pages.php?slug=" + page_slug)
+        rendered_content = re.search(
+            r'<div class="fourcms-editorial-page-content">(.*?)</div>', public, flags=re.DOTALL
+        )
+        public_content = rendered_content.group(1) if rendered_content else ""
+        public_checks = [
+            status == 200, 'lang="en"' in public, "Privacy &amp; Safety" in public,
+            "English <strong>content</strong>" in public_content,
+            bool(rendered_content) and "<script" not in public_content.lower()
+                and "onclick" not in public_content.lower() and "javascript:" not in public_content.lower(),
+        ]
+        require(all(public_checks),
+                "The active public Page checks " + repr(public_checks) + " failed.")
+        status, public_de, _ = request("/pages.php?slug=" + page_slug + "&l=deutsch")
+        require(status == 200 and 'lang="de"' in public_de and "Datenschutz &amp; Sicherheit" in public_de
+                and "Grüße aus Berlin." in public_de,
+                "The public Page did not select the German content version.")
+        status, missing, _ = request("/pages.php?slug=qa-pages-inactive-20261208")
+        require(status == 404 and "Privacy &amp; Safety" not in missing,
+                "A missing Page did not fail closed.")
+
+        current_updated = query(f"SELECT page_updated_at FROM fixture_pages WHERE page_id={page_id};")
+        status, invalid, _ = request("/admin/pages.php?id=" + page_id, {
+            "page_action": "save", "id": page_id, "updated_at": current_updated,
+            "slug": page_slug, "title_en": "Privacy & Safety", "title_de": "Datenschutz & Sicherheit",
+            "content_en": "<p>English content.</p>", "content_de": "<p><br></p>",
+            "active": "1", "__csrf": token,
+        }, jar=admin_jar)
+        require(status == 422 and 'id="fourcms-page-content-de-error"' in invalid
+                and "visible text" in invalid,
+                "The editor did not associate the empty-content rejection with its German field.")
+        require(query(f"SELECT page_active FROM fixture_pages WHERE page_id={page_id};") == "1"
+                and "Grüße aus Berlin." in query(f"SELECT page_content_de FROM fixture_pages WHERE page_id={page_id};"),
+                "A rejected Pages update changed the saved record.")
+
+        reopened, token = page_form(page_id)
+        current_updated = FormValue("updated_at", reopened).value
+        status, _, _ = request("/admin/pages.php?id=" + page_id, {
+            "page_action": "save", "id": page_id, "updated_at": current_updated,
+            "slug": page_slug, "title_en": "Privacy & Safety", "title_de": "Datenschutz & Sicherheit",
+            "content_en": "<p>English content.</p>", "content_de": "<p>Deutscher Inhalt.</p>",
+            "active": "0", "__csrf": token,
+        }, jar=admin_jar)
+        require(status == 302 and query(f"SELECT page_active FROM fixture_pages WHERE page_id={page_id};") == "0",
+                "The Pages editor did not deactivate the selected record.")
+        status, hidden, _ = request("/pages.php?slug=" + page_slug)
+        require(status == 404 and "Privacy &amp; Safety" not in hidden,
+                "An inactive Page exposed its content.")
+
+        # A first-visit guest follows Accept-Language, then the explicit choice is saved in a cookie.
+        guest_jar = "/tmp/pages-language-guest.cookies"
+        status, guest, _ = request("/", jar=guest_jar, accept="de-DE,de;q=0.9,en;q=0.8")
+        require(status == 200 and 'lang="de"' in guest, "A first-visit guest was not matched to German.")
+        guest_csrf = FormValue("__csrf", guest).value
+        require(guest_csrf, "The guest language selector did not receive a CSRF token.")
+        status, _, _ = request("/language.php", {
+            "language": "english", "return": "/", "__csrf": guest_csrf,
+        }, jar=guest_jar)
+        require(status == 302, "The guest language choice was not accepted.")
+        status, guest_after, _ = request("/", jar=guest_jar, accept="de-DE,de;q=0.9")
+        require(status == 200 and 'lang="en"' in guest_after,
+                "The explicit guest choice did not persist in its cookie.")
+
+        # A member choice is persisted on the account and outranks browser language.
+        status, member_home, _ = request("/index.php", jar=admin_jar, accept="en-US,en;q=0.9")
+        member_csrf = FormValue("__csrf", member_home).value
+        require(status == 200 and member_csrf, "The signed-in language selector did not load.")
+        status, _, _ = request("/language.php", {
+            "language": "deutsch", "return": "/index.php", "__csrf": member_csrf,
+        }, jar=admin_jar, accept="en-US,en;q=0.9")
+        require(status == 302 and query("SELECT user_language FROM fixture_users WHERE user_id=1;") == "deutsch",
+                "The explicit member choice was not stored on the account.")
+        status, member_home, _ = request("/index.php", jar=admin_jar, accept="en-US,en;q=0.9")
+        require(status == 200 and 'lang="de"' in member_home,
+                "The saved member language did not outrank the browser locale.")
+        status, explicit, _ = request("/index.php?l=english", jar=admin_jar)
+        require(status == 200 and 'lang="en"' in explicit,
+                "The supported legacy l parameter no longer overrides one request.")
+        status, unsupported, _ = request("/index.php?l=spanish", jar=admin_jar)
+        require(status == 200 and 'lang="de"' in unsupported and 'lang="es"' not in unsupported,
+                "Spanish was still selectable through the legacy l parameter.")
+
+        # Clean links are opt-in and preserve the original .php mode by default.
+        status, settings, _ = request("/admin/settings.php?action=modifysettings&section=general", jar=admin_jar)
+        settings_csrf = FormValue("__csrf", settings).value
+        revision = FormValue("settings_revision", settings).value
+        settings_checks = [
+            status == 200, bool(settings_csrf), bool(revision),
+            "Enable SEO URLs" in settings or "SEO-URLs aktivieren" in settings,
+        ]
+        require(all(settings_checks),
+                "The SEO URL settings checks " + repr(settings_checks) + " failed: " + repr(settings[-1800:]))
+        require("seo_urls_enabled" not in query("SELECT setting_name FROM fixture_settings WHERE setting_name='seo_urls_enabled';"),
+                "The SEO URL setting unexpectedly started enabled in the fresh fixture.")
+        status, _, _ = request("/admin/settings.php?action=updatesettings&section=general", {
+            "settings_section": "general", "settings_revision": revision,
+            "setting_item[seo_urls_enabled]": "1", "__csrf": settings_csrf,
+        }, jar=admin_jar)
+        require(status == 302 and query("SELECT setting_value FROM fixture_settings WHERE setting_name='seo_urls_enabled';") == "1",
+                "The SEO URL option did not save through its ACP section.")
+        status, clean_home, _ = request("/index.php", jar=admin_jar)
+        require(status == 200 and "/search/" in clean_home and "/top/" in clean_home,
+                "Enabling SEO URLs did not switch generated navigation links to clean paths.")
+        editor, page_csrf = page_form(page_id)
+        status, _, _ = request("/admin/pages.php?id=" + page_id, {
+            "page_action": "save", "id": page_id,
+            "updated_at": FormValue("updated_at", editor).value or "",
+            "slug": page_slug, "title_en": "Privacy & Safety", "title_de": "Datenschutz & Sicherheit",
+            "content_en": "<p>English content.</p>", "content_de": "<p>Deutscher Inhalt.</p>",
+            "active": "1", "__csrf": page_csrf,
+        }, jar=admin_jar)
+        require(status == 302, "The active Page could not be reopened after enabling clean URLs.")
+        editor, _ = page_form(page_id)
+        clean_page_link = re.search(
+            r'<a\b[^>]*href="([^"]*' + re.escape(page_slug) + r'[^"]*)"', editor
+        )
+        require(clean_page_link is not None
+                and clean_page_link.group(1).endswith("/" + page_slug + "/")
+                and 'pages.php?slug=' not in editor,
+                "The active Page link did not switch to its root-level slug under the SEO setting: "
+                + repr(clean_page_link.group(1) if clean_page_link else None))
+        if apache_rewrite:
+            status, clean_page, _ = request("/" + page_slug + "/?l=english")
+            clean_page_checks = [
+                status == 200, 'lang="en"' in clean_page, "Privacy &amp; Safety" in clean_page,
+                "English content." in clean_page,
+            ]
+            require(all(clean_page_checks),
+                    "Apache Page rewrite checks " + repr(clean_page_checks) + " failed: "
+                    + repr(clean_page[:1200]))
+            status, clean_search, _ = request("/search/?search_keywords=blue+hour")
+            require(status == 200 and "blue hour" in clean_search.lower(),
+                    "Apache .htaccess did not route a fixed search path and retain its query.")
+        require(query("SELECT user_language FROM fixture_users WHERE user_id=1;") == "deutsch",
+                "The member language preference changed during route-setting verification.")
+
+        status, catalog, _ = request("/admin/languages.php", jar=admin_jar)
+        catalog_checks = [
+            status == 200, ("English" in catalog or "Englisch" in catalog),
+            ("German" in catalog or "Deutsch" in catalog),
+            "Español" not in catalog, "Spanish" not in catalog,
+        ]
+        require(all(catalog_checks),
+                "The ACP language catalog checks " + repr(catalog_checks) + " failed: "
+                + repr([match.group(0) for match in re.finditer(r".{0,80}(?:Español|Spanish).{0,80}", catalog)]))
+        print("Fresh ACP Pages save/reopen, sanitizer, active/inactive routes, guest/member language persistence, legacy l fallback and SEO setting passed.")
+    finally:
+        if page_id and page_id.isdigit():
+            query(f"DELETE FROM fixture_pages WHERE page_id={int(page_id)};")
+        query("UPDATE fixture_users SET user_language='' WHERE user_id=1; "
+              "DELETE FROM fixture_settings WHERE setting_name='seo_urls_enabled';")
+
+
 def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, package_bytes=None, *,
                 tag_integration_only=False, date_range_only=False, webp_only=False, resizer_only=False, server_import_only=False, image_credit_only=False, image_approval_context_only=False,
                 comment_composer_only=False, rss_subscription_only=False, maintenance_only=False, session_only=False, contact_only=False,
-                box_only=False, categories_only=False):
+                box_only=False, categories_only=False, pages_only=False, apache_rewrite=False):
     images = execute(["docker", "compose", "--file", str(ROOT / "compose.yaml"), "config", "--images"])
     db_image, = (image for image in images.splitlines() if image.startswith("mariadb:"))
     db_password = " " + secrets.token_hex(24) + " $&\"'"
@@ -10838,13 +11041,22 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             mount = f"type=bind,source={hosting},target=/var/www"
             if mount_read_only:
                 mount += ",readonly"
+            apache_config = Path(__file__).with_name('apache.conf')
+            if apache_rewrite:
+                apache_config = workspace / 'apache-rewrite.conf'
+                config_text = Path(__file__).with_name('apache.conf').read_text()
+                require('AllowOverride None' in config_text, 'The fixture Apache config changed unexpectedly.')
+                apache_config.write_text(config_text.replace('AllowOverride None', 'AllowOverride All'))
             server = container(
                 web_stack, "--network", f"container:{database}", "--tmpfs", "/var/www/html/cache:mode=1777",
                 "--mount", mount, "--mount",
-                f"type=bind,source={Path(__file__).with_name('apache.conf').resolve()},"
+                f"type=bind,source={apache_config.resolve()},"
                 "target=/etc/apache2/conf-enabled/fourcms-dev.conf,readonly",
                 *extra, php_image,
             )
+            if apache_rewrite:
+                execute(["docker", "exec", server, "a2enmod", "rewrite"])
+                execute(["docker", "exec", server, "apache2ctl", "-k", "graceful"])
             if not mount_read_only:
                 execute(['docker', 'exec', server, 'chown', '33:33', '/var/www/setup-private'])
                 web_stack.callback(execute, ["docker", "exec", server, "chown", "-hR", f"{os.getuid()}:{os.getgid()}", "/var/www/html/data"])
@@ -10902,7 +11114,8 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             require(status == 200 and token and cache == 'no-store', 'Fresh setup did not show a protected access form.')
             status, body, _ = request('/install.php', {'action': 'unlock', 'install_lang': 'english', 'csrf': token, 'setup_key': setup_key})
             require(all(label in body for label in ('id="setup-media"', 'upload_max_filesize', 'post_max_size',
-                    'memory_limit', 'JPEG', 'data/media', 'data/thumbnails', 'data/tmp_media', 'data/tmp_thumbnails')),
+                    'memory_limit', 'JPEG', 'Safe Pages content (PHP ext-dom)', 'data/media', 'data/thumbnails',
+                    'data/tmp_media', 'data/tmp_thumbnails')),
                     'Media diagnostics missing after unlock.')
             require(status == expect and setup_key not in body, 'Setup did not handle authorization and host readiness as expected.')
             return FormValue('csrf', body).value
@@ -11038,7 +11251,7 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
         count = query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() "
                       "AND LEFT(TABLE_NAME, 8) = 'fixture_' AND TABLE_COLLATION = 'utf8mb4_unicode_520_ci';")
         has_tag_schema = (site / 'includes/fourcms-tag-schema.php').is_file()
-        expected_tables = "18" if has_tag_schema else "15"
+        expected_tables = "19" if has_tag_schema else "16"
         require(count == expected_tables, f"The installed schema did not have {expected_tables} Unicode tables.")
         if has_tag_schema:
             settings = query("SELECT setting_value FROM fixture_settings WHERE setting_name='fourcms_tag_schema_002';")
@@ -11063,9 +11276,13 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
                 "loginusername": "fixtureadmin", "loginpassword": credential, "__csrf": token,
             }, jar=jar)
             if status != 302:
+                print(f"ACP login POST failed with HTTP {status}: {body[:1200]}", file=sys.stderr)
                 return False
             status, body, _ = request("/admin/home.php", jar=jar)
-            return status == 200 and 'class="fourcms-acp-sidebar"' in body and "<frameset" not in body.lower()
+            valid = status == 200 and 'class="fourcms-acp-sidebar"' in body and "<frameset" not in body.lower()
+            if not valid:
+                print(f"ACP home after login failed with HTTP {status}: {body[-2400:]}", file=sys.stderr)
+            return valid
 
         password_query = "SELECT user_password FROM fixture_users WHERE user_id = 1;"
         require(query(password_query).startswith("$argon2id$"), "Setup did not store an Argon2id password.")
@@ -11074,6 +11291,12 @@ def run_fixture(archive, php_image, read_only, recovery, legacy_settings=False, 
             check_home_box(request, query, admin_password)
             version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
             print(f"PHP {version}: home box passed.")
+            return
+        if pages_only:
+            require(not read_only, "The Pages and language workflow fixture requires its isolated writable installation.")
+            check_pages_language(request, query, web, apache_rewrite=apache_rewrite)
+            version = execute(["docker", "exec", web, "php", "-r", "echo PHP_VERSION;"]).strip()
+            print(f"PHP {version}: Pages, language preference and SEO setting workflows passed.")
             return
         if categories_only:
             require(not read_only, "The category workflow fixture requires its isolated writable installation.")
@@ -11544,6 +11767,8 @@ if __name__ == "__main__":
     parser.add_argument("--read-only", action="store_true")
     parser.add_argument("--recovery", action="store_true")
     parser.add_argument("--legacy-settings", action="store_true")
+    parser.add_argument("--apache-rewrite", action="store_true",
+                        help="enable .htaccess in the isolated Pages fixture and test clean paths")
     targeted = parser.add_mutually_exclusive_group()
     targeted.add_argument("--tag-integration-only", action="store_true")
     targeted.add_argument("--date-range-only", action="store_true")
@@ -11559,13 +11784,17 @@ if __name__ == "__main__":
     targeted.add_argument("--contact-only", action="store_true")
     targeted.add_argument("--box-only", action="store_true")
     targeted.add_argument("--categories-only", action="store_true")
+    targeted.add_argument("--pages-only", action="store_true")
     add_package_arguments(parser)
     args = parser.parse_args()
     package_bytes = verified_package(parser, args)
+    if args.apache_rewrite and not args.pages_only:
+        parser.error("--apache-rewrite requires --pages-only")
     run_fixture(args.archive, args.php_image, args.read_only, args.recovery, args.legacy_settings, package_bytes,
                 tag_integration_only=args.tag_integration_only, date_range_only=args.date_range_only,
                 webp_only=args.webp_only, resizer_only=args.resizer_only, server_import_only=args.server_import_only,
                 image_credit_only=args.image_credit_only, image_approval_context_only=args.image_approval_context_only,
                 comment_composer_only=args.comment_composer_only, rss_subscription_only=args.rss_subscription_only,
                 maintenance_only=args.maintenance_only, session_only=args.session_only, contact_only=args.contact_only,
-                box_only=args.box_only, categories_only=args.categories_only)
+                box_only=args.box_only, categories_only=args.categories_only, pages_only=args.pages_only,
+                apache_rewrite=args.apache_rewrite)

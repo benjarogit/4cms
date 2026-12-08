@@ -252,12 +252,13 @@ function fourcmsLightboxForm(string $url, string $mode, int $imageId, bool $save
     if ($context !== '') {
         $url .= (str_contains($url, '?') ? '&' : '?') . $context;
     }
-    return '<form class="fourcms-gallery-lightbox-action" method="post" action="' . $escape($url) . '">'
+    return '<form class="fourcms-gallery-lightbox-action' . ($saved ? ' fourcms-gallery-lightbox-action--saved' : '') . '" method="post" action="' . $escape($url) . '">'
         . '<input type="hidden" name="action" value="' . $action . '">'
         . '<input type="hidden" name="id" value="' . $imageId . '">'
         . '<input type="hidden" name="mode" value="' . $escape($mode) . '">'
         . ($shelf === null ? '' : '<input type="hidden" name="lightbox_shelf" value="' . $shelf . '">')
-        . '<button class="fourcms-gallery-detail-action" type="submit" title="' . $caption . '"' . $accessibleName . '>'
+        . '<button class="fourcms-gallery-detail-action" type="submit" title="' . $caption . '"' . $accessibleName
+        . ($saved ? ' aria-pressed="true"' : ' aria-pressed="false"') . '>'
         . '<svg class="fourcms-lightbox-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
         . ' stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         . '<path d="M12 4H5v16l5-3 5 3V11' . $symbol . '"/></svg>'

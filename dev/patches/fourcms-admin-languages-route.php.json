@@ -1,0 +1,9 @@
+{
+  "path": "admin/languages.php",
+  "after": "c209dce06f08b469465c8cf37d7d90736de17df614dfa1530105febe1c3b0a24",
+  "source": "fourcms-admin-languages-route.php",
+  "replaceInputs": [
+    "b5bf167a8a890ee4d941559f951c28c2fc40f155372bba3a082201e7ed592c51"
+  ],
+  "createIfMissing": true
+}

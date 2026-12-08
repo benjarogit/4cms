@@ -88,7 +88,7 @@ function fourcmsSetupMediaReport(): array
     }
     $space = function_exists('disk_free_space') ? @disk_free_space(FOURCMS_SETUP_ROOT) : false;
     return [
-        'directories' => $directories, 'formats' => $formats,
+        'directories' => $directories, 'formats' => $formats, 'pages_dom' => extension_loaded('dom'),
         'uploads' => filter_var(ini_get('file_uploads'), FILTER_VALIDATE_BOOLEAN) && (int) ini_get('max_file_uploads') > 0,
         'limits' => ['upload_max_filesize' => ini_get('upload_max_filesize'), 'post_max_size' => ini_get('post_max_size'),
             'memory_limit' => ini_get('memory_limit')],

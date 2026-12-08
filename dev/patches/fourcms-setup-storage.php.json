@@ -1,8 +1,9 @@
 {
   "path": "fourcms-setup-storage.php",
-  "after": "c0d665f7213f7840cd37f1734886287a0aac0bfc9e4df65da1c1df598855e543",
+  "after": "355be627ec2d6592acaf2a3796d6d8be1980efd35def30b0f0e5586567509526",
   "source": "fourcms-setup-storage.php",
   "replaceInputs": [
+    "c0d665f7213f7840cd37f1734886287a0aac0bfc9e4df65da1c1df598855e543",
     "a9a57e6f4854f87c14e376d3f4e21b902c240f5ab6cbe22af4155372d79265e4",
     "1291304338add3d279451fef59452314c675ab9deaa20d76a17dd13f2360dc13"
   ],

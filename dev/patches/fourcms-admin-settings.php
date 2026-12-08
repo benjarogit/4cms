@@ -11,6 +11,7 @@ function fourcmsSettingsSections(): array
         'general' => [
             'website' => [
                 'site_name' => 'text', 'site_email' => 'email', 'template_dir' => 'select', 'language_dir' => 'select',
+                'seo_urls_enabled' => 'radio',
                 'date_format' => 'text', 'time_format' => 'text',
             ],
             'mail' => ['use_smtp' => 'radio', 'smtp_host' => 'text', 'smtp_username' => 'text', 'smtp_password' => 'password'],
@@ -178,9 +179,12 @@ function fourcmsSettingsOptions(): array
 {
     global $convert_tool_optionlist, $cat_order_optionlist, $cat_sort_optionlist, $image_order_optionlist,
         $image_sort_optionlist, $upload_mode_optionlist, $auto_thumbnail_resize_type_optionlist, $account_activation_optionlist;
-    $languages = fourcmsSettingsDirectories(ROOT_PATH . 'lang', ['main.php', 'admin.php']);
+    $languages = array_intersect_key(
+        fourcmsSettingsDirectories(ROOT_PATH . 'lang', ['main.php', 'admin.php']),
+        ['english' => true, 'deutsch' => true]
+    );
     $languages = array_replace($languages, array_intersect_key([
-        'english' => 'English', 'deutsch' => 'Deutsch', 'spanish' => 'Español',
+        'english' => 'English', 'deutsch' => 'Deutsch',
     ], $languages));
     $categoryOrder = [
         'cat_order, cat_name' => $cat_order_optionlist['cat_order'],

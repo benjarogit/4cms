@@ -1,0 +1,6 @@
+{
+  "path": "language.php",
+  "after": "49b00492abb0420825c11ef0333c803fbc4e05d51cb0ea3991ab1dc2766b00c2",
+  "source": "fourcms-language-route.php",
+  "createIfMissing": true
+}

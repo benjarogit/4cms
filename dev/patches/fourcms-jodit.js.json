@@ -1,0 +1,6 @@
+{
+  "path": "templates/fourcms-jodit.js",
+  "after": "6fb8b6a1a0563bf3502ce9292a5264b4e12075964d1585ecd0e09027f117b185",
+  "source": "fourcms-jodit.js",
+  "createIfMissing": true
+}

@@ -1,0 +1,51 @@
+# Apache / LiteSpeed URL rewrite rules for 4cms.
+RewriteEngine On
+
+# Keep existing 4images .php URLs and real files/directories working.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Fixed public route names.
+RewriteRule ^$ index.php [QSA,L]
+RewriteRule ^categories/?$ index.php [QSA,L]
+RewriteRule ^search/?$ search.php [QSA,L]
+RewriteRule ^top/?$ top.php [QSA,L]
+RewriteRule ^top/(hits|rating|votes|downloads)/?$ top.php?rank=$1 [QSA,L]
+RewriteRule ^lightbox/?$ lightbox.php [QSA,L]
+RewriteRule ^login/?$ login.php [QSA,L]
+RewriteRule ^register/?$ register.php [QSA,L]
+RewriteRule ^logout/?$ logout.php [QSA,L]
+RewriteRule ^language/?$ language.php [QSA,L]
+RewriteRule ^rss/?$ rss.php [QSA,L]
+RewriteRule ^captcha/?$ captcha.php [QSA,L]
+RewriteRule ^account/?$ member.php?action=editprofile [QSA,L]
+RewriteRule ^account/lost-password/?$ member.php?action=lostpassword [QSA,L]
+RewriteRule ^account/upload/?$ member.php?action=uploadform [QSA,L]
+RewriteRule ^account/upload/save/?$ member.php?action=uploadimage [QSA,L]
+RewriteRule ^account/upload/receipt/?$ member.php?action=uploadreceipt [QSA,L]
+RewriteRule ^account/submission/receipt/?$ member.php?action=contributorreceipt [QSA,L]
+RewriteRule ^account/profile/update/?$ member.php?action=updateprofile [QSA,L]
+RewriteRule ^account/password/update/?$ member.php?action=updatepassword [QSA,L]
+RewriteRule ^account/password/reset/?$ member.php?action=passwordreset [QSA,L]
+RewriteRule ^account/password/reset-request/?$ member.php?action=sendpassword [QSA,L]
+RewriteRule ^account/media/edit/?$ member.php?action=editimage [QSA,L]
+RewriteRule ^account/media/update/?$ member.php?action=updateimage [QSA,L]
+RewriteRule ^account/media/remove/?$ member.php?action=removeimage [QSA,L]
+RewriteRule ^account/media/delete/?$ member.php?action=deleteimage [QSA,L]
+RewriteRule ^account/comments/edit/?$ member.php?action=editcomment [QSA,L]
+RewriteRule ^account/comments/update/?$ member.php?action=updatecomment [QSA,L]
+RewriteRule ^account/comments/remove/?$ member.php?action=removecomment [QSA,L]
+RewriteRule ^account/comments/delete/?$ member.php?action=deletecomment [QSA,L]
+RewriteRule ^contact/?$ member.php?action=mailform [QSA,L]
+
+# Public records use a stable numeric ID plus an optional readable slug.
+RewriteRule ^album/([0-9]+)(?:-([a-z0-9-]+))?/?$ categories.php?cat_id=$1&fourcms_slug=$2 [QSA,L]
+RewriteRule ^media/([0-9]+)(?:-([a-z0-9-]+))?/?$ details.php?image_id=$1&fourcms_slug=$2 [QSA,L]
+RewriteRule ^user/([0-9]+)(?:-([a-z0-9-]+))?/?$ member.php?action=showprofile&user_id=$1&fourcms_slug=$2 [QSA,L]
+RewriteRule ^postcards/([0-9]+)(?:-([a-z0-9-]+))?/?$ postcards.php?image_id=$1&fourcms_slug=$2 [QSA,L]
+RewriteRule ^download/([0-9]+)/?$ download.php?image_id=$1 [QSA,L]
+RewriteRule ^thumbnail/([0-9]+)/?$ thumbnail.php?image_id=$1 [QSA,L]
+
+# A single-segment unknown route is a custom Page slug.
+RewriteRule ^([a-z0-9][a-z0-9-]*)/?$ pages.php?slug=$1 [QSA,L]

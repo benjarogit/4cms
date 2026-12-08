@@ -1,6 +1,6 @@
 {
   "path": "global.php",
-  "after": "5b09fd2027832bc7ea81f8d9af4b12dfda959099cb3894b4957ca4d983ad299d",
+  "after": "21a3cf2ce90043aa3dd400a32daf6acc50851aa0436978016d32e733c13fa5a6",
   "inputs": {
     "d8ca7395d1ec07e6faceea8dadf2656164ab9626d206b0fe2629f51391169474": [
       {
@@ -57,6 +57,16 @@
         "offset": 20789,
         "length": 0,
         "text": "    if (defined('FOURCMS_PERMISSIONS_ONLY')) {\n        return;\n    }\n\n"
+      }
+    ]
+  },
+  "postStage": {
+    "input": "5b09fd2027832bc7ea81f8d9af4b12dfda959099cb3894b4957ca4d983ad299d",
+    "edits": [
+      {
+        "offset": 17672,
+        "length": 538,
+        "text": "require_once(ROOT_PATH.'includes/fourcms-language.php');\nrequire_once(ROOT_PATH.'includes/fourcms-seo.php');\nrequire_once(ROOT_PATH.'includes/fourcms-pages.php');\nfourcmsLanguageBootstrap();"
       }
     ]
   }

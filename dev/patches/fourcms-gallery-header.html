@@ -9,9 +9,10 @@
   <meta name="robots" content="index,follow">
   <meta name="revisit-after" content="10 days">
   <meta http-equiv="imagetoolbar" content="no">
-  <script src="{template_url}/fourcms-gallery.js?v=9680402e9993"></script>
+  <script src="{template_url}/fourcms-gallery.js?v=ddcc45a6d81c"></script>
   <link rel="stylesheet" href="{template_url}/style.css">
   <link rel="stylesheet" href="{template_url}/fourcms-gallery.css?v=1c67a5421366">
+  <link rel="stylesheet" href="{home_url}templates/fourcms-gallery-shell.css?v=2a0921cf926f">
   <link rel="stylesheet" href="./templates/fourcms-snackbar.css?v=17cb1b5100ed">
   <script defer src="./templates/fourcms-snackbar.js?v=075fe8f707aa"></script>
   {if fourcms_gallery_keyword_input}
@@ -66,7 +67,7 @@
         </summary>
         <nav class="fourcms-gallery-nav-links flex flex-wrap items-center" aria-label="{fourcms_gallery_menu}">
           {if fourcms_gallery_category_navigation}
-          <details class="fourcms-gallery-category-nav">
+          <details class="fourcms-gallery-category-nav"{if page_categories} data-current="true"{endif page_categories}>
             <summary>{lang_categories}</summary>
             <div class="fourcms-gallery-category-panel">
               <div class="fourcms-album-filter" hidden>
@@ -82,17 +83,8 @@
             </div>
           </details>
           {endif fourcms_gallery_category_navigation}
-          <a href="{url_new_images}">{lang_new_images}</a>
-          <a href="{url_top_images}">{lang_top_images}</a>
-          {if user_loggedin}<a href="{url_lightbox}">{fourcms_gallery_lightbox_label}</a>{endif user_loggedin}
-          {if user_loggedin}<a href="{url_control_panel}">{lang_control_panel}</a>{endif user_loggedin}
-          {if user_loggedin}<a href="{url_logout}">{lang_logout}</a>{endif user_loggedin}
-          {if user_loggedout}
-          <div class="fourcms-nav-account">
-            <a class="fourcms-nav-login" href="{fourcms_gallery_login_link}">{lang_login}</a>
-            <a class="fourcms-nav-register" href="{url_register}">{lang_register}</a>
-          </div>
-          {endif user_loggedout}
+          <a href="{url_new_images}"{if fourcms_gallery_new_images_current} aria-current="page"{endif fourcms_gallery_new_images_current}>{lang_new_images}</a>
+          <a href="{url_top_images}"{if page_top} aria-current="page"{endif page_top}>{lang_top_images}</a>
         </nav>
       </details>
       <div class="fourcms-gallery-header-tools">
@@ -115,14 +107,61 @@
             </form>
           </div>
         </details>
-        <label class="fourcms-gallery-theme" data-gallery-theme-control hidden>
-          <span>{fourcms_gallery_appearance}</span>
-          <select data-gallery-theme>
-            <option value="system">{fourcms_gallery_system}</option>
-            <option value="light">{fourcms_gallery_light}</option>
-            <option value="dark">{fourcms_gallery_dark}</option>
-          </select>
-        </label>
+        <details class="fourcms-gallery-user-panel">
+          <summary aria-label="{fourcms_gallery_user_panel}: {fourcms_gallery_user_menu_label}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="8" r="3.25"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/>
+            </svg>
+            <span>{fourcms_gallery_user_menu_label}</span>
+          </summary>
+          <nav class="fourcms-gallery-user-menu" aria-label="{fourcms_gallery_user_panel}">
+            {if user_loggedin}
+            <a href="{fourcms_gallery_profile_url}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.4"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg>
+              <span>{fourcms_gallery_profile_label}</span>
+            </a>
+            <a href="{url_control_panel}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>
+              <span>{fourcms_gallery_control_center}</span>
+            </a>
+            <a href="{url_lightbox}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4h10v17l-5-3.2L7 21z"/></svg>
+              <span>{fourcms_gallery_lightbox_label}</span>
+            </a>
+            {if is_admin}
+            <a href="{fourcms_gallery_moderation_url}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.1 7 9 4.1-.9 7-4.6 7-9V6z"/><path d="m9 11.5 2 2 4-4"/></svg>
+              <span>{fourcms_gallery_moderation_label}</span>
+            </a>
+            <a href="{fourcms_gallery_admin_url}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h7m3 0h6M4 12h3m3 0h10M4 18h11m3 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+              <span>{fourcms_gallery_admin_label}</span>
+            </a>
+            {endif is_admin}
+            {if fourcms_gallery_notifications_url}
+            <a href="{fourcms_gallery_notifications_url}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6M10 19a2 2 0 0 0 4 0"/></svg>
+              <span>{fourcms_gallery_notifications_label}</span>
+            </a>
+            {endif fourcms_gallery_notifications_url}
+            <a href="{url_logout}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 5H6v14h4M14 8l4 4-4 4M8 12h10"/></svg>
+              <span>{lang_logout}</span>
+            </a>
+            {endif user_loggedin}
+            {ifnot user_loggedin}
+            <a href="{fourcms_gallery_login_link}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 5h4v14h-4M10 8 6 12l4 4M16 12H6"/></svg>
+              <span>{lang_login}</span>
+            </a>
+            <a href="{url_register}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.4"/><path d="M3 20v-1a6 6 0 0 1 6-6h2m4-8h6m-3-3v6"/></svg>
+              <span>{lang_register}</span>
+            </a>
+            {endifnot user_loggedin}
+          </nav>
+        </details>
       </div>
     </div>
   </header>

@@ -18,9 +18,7 @@
             <div class="fourcms-gallery-snackbar" role="status" aria-atomic="true" data-gallery-feed-copied="{fourcms_gallery_rss_copied}"></div>
           </div>
           {endif has_rss}
-          {cp_link}
         </nav>
-        <a class="fourcms-footer-top" href="#fourcms-gallery-start">{fourcms_gallery_back_top} <span aria-hidden="true">↑</span></a>
       </div>
       <div class="fourcms-footer-row fourcms-footer-credits">
         {copyright}
@@ -28,6 +26,31 @@
           <p><strong>4cms</strong> · {fourcms_build_label}</p>
           <p>{fourcms_gallery_community_credit}</p>
           <p>{fourcms_copyright_notice}</p>
+        </div>
+        <div class="fourcms-footer-preferences">
+          <fieldset class="fourcms-footer-theme" data-gallery-theme-control hidden>
+            <legend>{fourcms_gallery_appearance}</legend>
+            <label title="{fourcms_gallery_system}">
+              <input type="radio" name="fourcms_gallery_theme" value="system" data-gallery-theme>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" fill="currentColor" stroke="none"/></svg>
+              <span>{fourcms_gallery_system}</span>
+            </label>
+            <label title="{fourcms_gallery_light}">
+              <input type="radio" name="fourcms_gallery_theme" value="light" data-gallery-theme>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+              <span>{fourcms_gallery_light}</span>
+            </label>
+            <label title="{fourcms_gallery_dark}">
+              <input type="radio" name="fourcms_gallery_theme" value="dark" data-gallery-theme>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+              <span>{fourcms_gallery_dark}</span>
+            </label>
+          </fieldset>
+          {fourcms_gallery_language_selector_footer}
+          <a class="fourcms-footer-top" href="#fourcms-gallery-start">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            <span>{fourcms_gallery_back_top}</span>
+          </a>
         </div>
       </div>
     </div>

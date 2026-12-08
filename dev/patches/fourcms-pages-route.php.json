@@ -1,0 +1,9 @@
+{
+  "path": "pages.php",
+  "after": "d0897cb4c9d59f4beb8198317213558fd4b3b28e21496d92191b2a913ac171fc",
+  "source": "fourcms-pages-route.php",
+  "replaceInputs": [
+    "59672382257c8fd835ccfe69369a11ab95037df40d6166fd8c297671e00b1b59"
+  ],
+  "createIfMissing": true
+}

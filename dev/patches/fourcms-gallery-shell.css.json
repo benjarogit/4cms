@@ -1,0 +1,10 @@
+{
+  "path": "templates/fourcms-gallery-shell.css",
+  "after": "2a0921cf926f19bbeddc8d6849fe5352d3253c41d4bcd3c6016d7f76f59dcc53",
+  "source": "fourcms-gallery-shell.css",
+  "createIfMissing": true,
+  "replaceInputs": [
+    "910285143f11a3eded817ce2b7daf077562552f647be4227e8b2f40bdb2d1780",
+    "b11d0b4b5e384ceac68caa51627420d109eb8c2e695a99e336a4bc9c09a10440"
+  ]
+}

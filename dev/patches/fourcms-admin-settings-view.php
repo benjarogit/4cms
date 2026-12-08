@@ -22,6 +22,12 @@ function fourcmsSettingsHelp(string $help): void
 function fourcmsSettingLabel(string $key): array
 {
     global $setting;
+    if ($key === 'seo_urls_enabled') {
+        return match (fourcmsAdminLabels()[0]) {
+            'de' => ['SEO-URLs aktivieren', 'Aktiviere diese Option erst, nachdem du die passenden Rewrite-Regeln für Apache/LiteSpeed, Nginx oder lighttpd eingerichtet und getestet hast. IIS ist noch nicht geprüft. Bestehende .php-Links bleiben gültig.'],
+            default => ['Enable SEO URLs', 'Enable only after installing and testing the matching Apache/LiteSpeed, Nginx or lighttpd rewrite rules. IIS is not validated yet. Existing .php links remain valid.'],
+        };
+    }
     if (str_starts_with($key, 'home_')) {
         return match (fourcmsAdminLabels()[0]) {
             'de' => [
@@ -133,7 +139,7 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
     }
     $id = 'settings-' . $key;
     $name = 'setting_item[' . $key . ']';
-    $defaults = ['home_spotlight' => '1'];
+    $defaults = ['home_spotlight' => '1', 'seo_urls_enabled' => '0'];
     $current = (string) ($stored[$key] ?? ($defaults[$key] ??
         (in_array($type, ['radio', 'select'], true) ? '' : ($config[$key] ?? ''))));
     $value = $type === 'password' ? '' : (string) ($submitted[$key] ?? $current);
@@ -145,6 +151,8 @@ function fourcmsSettingsField(string $key, string $type, array $context): void
         }
         if ($value === '') {
             $value = (string) array_key_first($choices);
+        } elseif ($key === 'language_dir') {
+            $value = 'english';
         } elseif (!array_key_exists($value, $choices)) {
             $choices[$value] = $copy['choose'] . ' · ' . $value;
         }

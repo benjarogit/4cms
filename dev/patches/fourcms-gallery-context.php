@@ -6,6 +6,8 @@ if (!defined('ROOT_PATH') || !isset($site_template)) {
 }
 require_once ROOT_PATH . 'includes/fourcms-gallery-lightbox.php';
 require_once ROOT_PATH . 'includes/fourcms-gallery-account.php';
+require_once ROOT_PATH . 'includes/fourcms-language.php';
+require_once ROOT_PATH . 'includes/fourcms-seo.php';
 require_once ROOT_PATH . 'includes/fourcms-product.php';
 require_once ROOT_PATH . 'includes/fourcms-home-boxes.php';
 $galleryLoginDestination = $fourcmsLoginDestination ?? fourcmsGalleryCurrentBrowseDestination(
@@ -37,6 +39,48 @@ $site_template->register_vars([
         ENT_QUOTES | ENT_SUBSTITUTE,
         'UTF-8',
     ),
+    'fourcms_gallery_user_panel' => '',
+    'fourcms_gallery_user_menu_label' => '',
+    'fourcms_gallery_profile_url' => '',
+    'fourcms_gallery_control_center' => '',
+    'fourcms_gallery_moderation_url' => '',
+    'fourcms_gallery_moderation_label' => '',
+    'fourcms_gallery_admin_url' => '',
+    'fourcms_gallery_admin_label' => '',
+    'fourcms_gallery_notifications_url' => '',
+    'fourcms_gallery_notifications_label' => '',
+    'fourcms_gallery_language_selector_mobile' => '',
+    'fourcms_gallery_language_selector_panel' => '',
+    'fourcms_gallery_language_selector_footer' => '',
+]);
+
+$galleryUserCopy = match ($config['language_dir'] ?? '') {
+    'deutsch' => ['Benutzermenü', 'Konto', 'Profil', 'Kontrollzentrum', 'Moderation', 'Verwaltung', 'Benachrichtigungen'],
+    'spanish' => ['Menú de usuario', 'Cuenta', 'Perfil', 'Centro de control', 'Moderación', 'Administración', 'Notificaciones'],
+    default => ['User menu', 'Account', 'Profile', 'Control Center', 'Moderation', 'Administration', 'Notifications'],
+};
+$gallerySignedIn = !in_array((int) ($user_info['user_level'] ?? GUEST), [GUEST, USER_AWAITING], true);
+$galleryUserName = trim(stripslashes((string) ($user_info['user_name'] ?? '')));
+$galleryUserId = (int) ($user_info[$user_table_fields['user_id']] ?? GUEST);
+$galleryProfileUrl = $gallerySignedIn && $galleryUserId > 0
+    ? $site_sess->url(fourcmsSeoUserHref($galleryUserId, $galleryUserName), '&') : '';
+$site_template->register_vars([
+    'fourcms_gallery_user_panel' => $galleryUserCopy[0],
+    'fourcms_gallery_user_menu_label' => $gallerySignedIn && $galleryUserName !== ''
+        ? htmlspecialchars($galleryUserName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : $galleryUserCopy[1],
+    'fourcms_gallery_profile_url' => $galleryProfileUrl,
+    'fourcms_gallery_profile_label' => $galleryUserCopy[2],
+    'fourcms_gallery_control_center' => $galleryUserCopy[3],
+    'fourcms_gallery_moderation_url' => (int) ($user_info['user_level'] ?? GUEST) === ADMIN
+        ? $site_sess->url(ROOT_PATH . 'admin/validateimages.php?action=validateimages', '&') : '',
+    'fourcms_gallery_moderation_label' => $galleryUserCopy[4],
+    'fourcms_gallery_admin_url' => (int) ($user_info['user_level'] ?? GUEST) === ADMIN
+        ? $site_sess->url(ROOT_PATH . 'admin/index.php', '&') : '',
+    'fourcms_gallery_admin_label' => $galleryUserCopy[5],
+    'fourcms_gallery_notifications_label' => $galleryUserCopy[6],
+    'fourcms_gallery_new_images_current' => defined('MAIN_SCRIPT') && basename(MAIN_SCRIPT) === 'search.php'
+        && !empty($_GET['search_new_images']) ? 1 : 0,
+    'fourcms_gallery_language_selector_footer' => fourcmsLanguageSelector('footer'),
 ]);
 
 $galleryLabels = match ($config['language_dir'] ?? '') {

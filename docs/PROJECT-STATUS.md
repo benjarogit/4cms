@@ -2,7 +2,17 @@
 
 [Deutsch](PROJECT-STATUS.de.md)
 
-2026-12-08 · Local branch `suite` · tested code revision `f4c61752c6df294559b174b2e140752e637154ea` · category presentation owner-accepted · shared-shell scope selected; implementation details open · [Handoff](HANDOFF.md)
+2026-12-08 · Local branch `suite` · HEAD `593ea9d32de6d4b285ff74d64f4a9d1b176e7c8d` with the Pages/SEO/language/shell package uncommitted · category presentation owner-accepted · shell review implemented; owner acceptance open · [Handoff](HANDOFF.md)
+
+### Pages, SEO routes, EN/DE languages and the gallery shell · implemented and verified locally · 8 December 2026
+
+**Pages (I-53).** The Pages manager, storage, validation and public route are implemented. One record has a unique lowercase slug, English/German title and content, and an active switch; both language versions need visible text before activation. Active pages render at their root-level slug and at `pages.php?slug=…`; inactive or missing slugs return an empty 404 page. The ACP editor uses the locally shipped Jodit 4.21.1 MIT core with a reduced toolbar and stores only server-sanitized HTML from an independent DOM allowlist. Pages are disabled with a clear setup/ACP notice when `ext-dom` is missing. v1 has no group ACL. [Prototype/licence record](../.local/evidence/jodit-pages-prototype-evaluation-2026-12-08.log)
+
+**SEO routes and languages (I-87/I-88).** Rewriting is opt-in and defaults off. The owner-selected routes are implemented: named fixed views, typed records with stable ID and readable slug, root-level Page slugs, named account paths, and `/download/`/`/thumbnail/` endpoints. Existing `.php` URLs remain valid; query and filter semantics are preserved. Apache `.htaccess`, Nginx and lighttpd rules were exercised in disposable containers. IIS remains unvalidated and is not claimed as supported. English is the default; only English and German are accepted. A supported browser language seeds the first guest visit, an explicit member choice is stored in `user_language`, and a guest choice uses a cookie. The Spanish source files remain but `l=spanish` is ignored. The ACP language catalogue shows only EN/DE. [Route/language evidence](../.local/evidence/seo-language-owner-direction-2026-12-08.log)
+
+**Gallery shell feedback.** The header now paints search and user menus above page content and closes one when the other opens. Current navigation uses `aria-current` with a filled state; hover/focus are visible. Appearance (System/Light/Dark) and language live in the footer; administration and account actions live in the user menu, without a bracketed footer link. Signed-in “Registered users” disclosures were removed from content pages. User-menu icons and the saved-media button were aligned to consistent sizes, and saved media exposes a filled bookmark with `aria-pressed`. The duplicate newest-images slider box is disabled in the demo; the spotlight and latest-images grid remain. Remaining open items: Firefox/320 px/screen-reader rechecks, per-language box titles, and the separate WoltLab-style ACP authentication model. [Shell evidence](../.local/evidence/shell-navigation-footer-2026-12-08.log)
+
+**Verification.** The fresh Pages/language/SEO fixture passes on PHP 8.4.28, 8.5.13 and 8.6.0. The fresh-schema fixture reports 16 tables and the Pages/user-language contracts on all three runtimes. Apache, Nginx and lighttpd each pass 15 route/query/POST checks. Chromium and Firefox cover the German shell at 320, 390 and 1440 pixels, including the open drawer/user menu and the theme round-trip. Screen readers and a full WCAG/Lighthouse pass remain open.
 
 ## Delivered locally
 
