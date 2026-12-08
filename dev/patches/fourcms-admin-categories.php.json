@@ -1,6 +1,6 @@
 {
   "path": "admin/fourcms-admin-categories.php",
-  "after": "7989f74e06524200f5efcf518372cd74498a7d255342545e597f9d3f799b8f16",
+  "after": "c5bfa8aa0a6f29ac134f3fefe49b52443d7149a92ce6fa1fc663bdb7f34e95de",
   "source": "fourcms-admin-categories.php",
   "replaceInputs": [
     "cdde4add9f56fccb45fc835a009e1223d7d8ca61989c2dd569fc4b28fcedf650",
@@ -52,7 +52,10 @@
     "f7b3496d72d20811223c496832ea55ad854704eabd9c619cd5f35189d84b210e",
     "3a36b9ee4ca0ad65daf219307e29f31a0bdf03109e7ae6868d6572521c04cd52",
     "40f7d1c074b34e44bef501ea84c108317c4d5229e9848c8018746f9403fd7c51",
-    "cd4ef0f62dee28e15218dd1c558727ad7c4b680f2deb7d1eab87df39f9d7c373"
+    "cd4ef0f62dee28e15218dd1c558727ad7c4b680f2deb7d1eab87df39f9d7c373",
+    "7989f74e06524200f5efcf518372cd74498a7d255342545e597f9d3f799b8f16",
+    "4bb44d7a5ef26fac528a2f3cf2f15e5f3afeed0cdd88613bd4f35545ab1c15b1",
+    "42156887148503c86328e261ed09b5f25c3a0277dd0b0c1a4e68a51955a18203"
   ],
   "createIfMissing": true
 }

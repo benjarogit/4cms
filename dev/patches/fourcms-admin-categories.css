@@ -97,10 +97,12 @@
     text-underline-offset: .15em;
 }
 
-.fourcms-category-toolbar-controls .fourcms-category-expand {
-    margin-inline-start: auto;
+.fourcms-category-toolbar-controls {
+    align-items: stretch;
+    gap: .5rem .75rem;
 }
 
+/* One row of equally tall controls: search, scope, reset, then the branch group. */
 .fourcms-categories .fourcms-category-filter:not([hidden]) {
     display: flex;
     flex: 1 1 32rem;
@@ -110,19 +112,77 @@
     min-width: 0;
 }
 
-.fourcms-categories .fourcms-category-filter input {
+.fourcms-categories .fourcms-category-search {
+    position: relative;
+    display: flex;
     flex: 2 1 14rem;
     min-width: 0;
 }
 
-.fourcms-categories .fourcms-category-filter select {
+.fourcms-categories .fourcms-category-search > svg {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: .75rem;
+    width: 1rem;
+    height: 1rem;
+    translate: 0 -50%;
+    color: var(--fourcms-nav-muted);
+    pointer-events: none;
+}
+
+.fourcms-categories .fourcms-category-search .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 2.5rem;
+    min-height: 2.5rem;
+    padding-inline-start: 2.25rem;
+}
+
+.fourcms-categories .fourcms-category-filter .form-select,
+.fourcms-categories .fourcms-category-filter .btn {
+    flex: none;
+    height: 2.5rem;
+    min-height: 2.5rem;
+    padding-block: 0;
+}
+
+.fourcms-categories .fourcms-category-filter .form-select {
     flex: 1 1 16rem;
     min-width: 0;
     max-width: 100%;
 }
 
-.fourcms-categories .fourcms-category-filter button {
-    flex: none;
+.fourcms-categories .fourcms-category-filter .fourcms-category-clear {
+    width: 2.5rem;
+    padding-inline: 0;
+    justify-content: center;
+}
+
+.fourcms-categories .fourcms-category-expand {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-inline-start: auto;
+    border: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    overflow: hidden;
+    background: var(--tblr-bg-surface);
+}
+
+.fourcms-categories .fourcms-category-expand .btn {
+    height: 2.5rem;
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.fourcms-categories .fourcms-category-expand .btn + .btn {
+    border-inline-start: 1px solid var(--tblr-border-color);
+}
+
+.fourcms-categories .fourcms-category-expand .btn:hover {
+    background: var(--tblr-bg-surface-secondary);
 }
 
 .fourcms-categories .fourcms-category-results:empty,
@@ -327,6 +387,29 @@
     min-width: 0;
     color: var(--fourcms-nav-muted);
     font-size: .8125rem;
+}
+
+/* The description uses the same rich-text editor as the Pages module. */
+.fourcms-categories .fourcms-category-form .jodit-container {
+    border-color: var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+    background: var(--tblr-bg-surface);
+    width: 100%;
+}
+
+.fourcms-categories .fourcms-category-form .jodit-container:focus-within {
+    outline: 2px solid var(--tblr-primary);
+    outline-offset: 2px;
+}
+
+.fourcms-categories .fourcms-category-form .jodit-wysiwyg {
+    font: inherit;
+    color: var(--tblr-body-color);
+}
+
+.fourcms-categories .fourcms-category-form .jodit-wysiwyg ul,
+.fourcms-categories .fourcms-category-form .jodit-wysiwyg ol {
+    padding-inline-start: 1.5em;
 }
 
 .fourcms-categories .fourcms-category-description {
@@ -610,8 +693,7 @@
     padding-inline-start: .25rem;
 }
 
-.fourcms-categories:not(.fourcms-category-filtering):not(:has(#category-filter:focus)) .fourcms-category-path-hint,
-.fourcms-category-expand svg {
+.fourcms-categories:not(.fourcms-category-filtering):not(:has(#category-filter:focus)) .fourcms-category-path-hint {
     display: none;
 }
 
@@ -923,13 +1005,10 @@
         border-inline-start: 0;
     }
 
-    .fourcms-category-expand svg {
-        display: block;
-    }
-
     .fourcms-category-expand a {
         width: 2.75rem;
         padding-inline: 0;
+        justify-content: center;
     }
 
     .fourcms-category-expand span {
@@ -1469,6 +1548,58 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 .fourcms-categories .fourcms-category-pending:hover {
     text-decoration: underline;
     text-underline-offset: .15em;
+}
+
+/* Status is an icon first: colour plus a distinct shape, with the full wording
+   kept in the accessible name and the tooltip. */
+.fourcms-categories .fourcms-category-visibility-icon {
+    --fourcms-visibility-ink: var(--fourcms-nav-muted);
+    width: 1.75rem;
+    height: 1.75rem;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fourcms-visibility-ink);
+}
+
+.fourcms-categories .fourcms-category-visibility-icon[data-visibility="public"] {
+    --fourcms-visibility-ink: light-dark(#1c6b45, #78d6a5);
+}
+
+.fourcms-categories .fourcms-category-visibility-icon[data-visibility="registered"] {
+    --fourcms-visibility-ink: light-dark(#8a5300, #f0c06a);
+}
+
+.fourcms-categories .fourcms-category-visibility-icon[data-visibility="group"] {
+    --fourcms-visibility-ink: light-dark(#5a3fa8, #b8a4f2);
+}
+
+.fourcms-categories .fourcms-category-visibility-icon[data-visibility="admin"] {
+    --fourcms-visibility-ink: light-dark(#a12a22, #f2a49b);
+}
+
+.fourcms-categories .fourcms-category-visibility-icon.fourcms-category-restricted {
+    background: color-mix(in oklab, var(--fourcms-visibility-ink) 14%, transparent);
+}
+
+.fourcms-categories .fourcms-category-media-cell .fourcms-category-state {
+    min-width: 1.75rem;
+    padding-inline: .3rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--fourcms-nav-muted) 12%, transparent);
+}
+
+.fourcms-categories .fourcms-category-media-cell .fourcms-category-pending {
+    background: var(--fourcms-acp-pending);
+    color: var(--fourcms-acp-pending-ink);
+}
+
+.fourcms-categories .fourcms-category-media-cell :is(.fourcms-category-count, .fourcms-category-state) strong {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
 }
 
 .fourcms-categories .fourcms-category-side > .fourcms-category-menu {

@@ -17,6 +17,7 @@ $config = ['language_dir' => 'deutsch'];
 $keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add nav_categories_edit nav_images_add no_categories image images auth_viewcat add_subcategory delete sub_categories');
 $lang = array_combine($keys, $keys);
 function fourcmsAdminEscape($text) { return htmlspecialchars($text); }
+function fourcmsAdminLabels() { return ['de', 'Deutsch']; }
 function fourcmsCategoryHref($url) { return fourcmsAdminEscape($url); }
 function fourcmsCategoryOutlineRoute($id) { return "categories.php?action=modifycats&opencat=$id#category-$id"; }
 function fourcmsCategoryEditRevision($row) { return hash('sha256', serialize($row)); }

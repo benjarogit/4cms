@@ -1,6 +1,6 @@
 {
   "path": "admin/admin_functions.php",
-  "after": "67128f2e7311921206eeb351b7d6b3f9f048501edf503d5539f99901a3abd65f",
+  "after": "7fdd95d4cd420542faeda1d749d7c50e9ffec6ffaa3512ba35d77854c48acb18",
   "inputs": {
     "0f00d64932795a50a81e093caf393e21ba34550261c326f81fea75b9304f5048": [
       {
@@ -103,6 +103,13 @@
         "length": 12,
         "text": "0a7b001bdd74"
       }
+    ],
+    "67128f2e7311921206eeb351b7d6b3f9f048501edf503d5539f99901a3abd65f": [
+      {
+        "offset": 9359,
+        "length": 12,
+        "text": "a004af2dd928"
+      }
     ]
   },
   "postStage": {
@@ -116,13 +123,18 @@
       {
         "offset": 8922,
         "length": 12,
-        "text": "6b4b3017ca33"
+        "text": "a004af2dd928"
       },
       {
         "offset": 8486,
         "length": 43,
-        "text": "    <title>4cms · <?= fourcmsAdminLabels()[0] === 'de' ? 'Verwaltung' : 'Administration' ?></title>\n    <meta name=\"robots\" content=\"noindex,nofollow\">\n    <link rel=\"icon\" href=\"<?= ROOT_PATH ?>templates/fourcms-favicon.ico\" sizes=\"any\">\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"<?= ROOT_PATH ?>templates/fourcms-favicon.svg\">\n    <link rel=\"apple-touch-icon\" href=\"<?= ROOT_PATH ?>templates/fourcms-apple-touch-icon.png\">\n    <meta name=\"theme-color\" content=\"#172a3d\">\n"
+        "text": "    <title>4cms \u00b7 <?= fourcmsAdminLabels()[0] === 'de' ? 'Verwaltung' : 'Administration' ?></title>\n    <meta name=\"robots\" content=\"noindex,nofollow\">\n    <link rel=\"icon\" href=\"<?= ROOT_PATH ?>templates/fourcms-favicon.ico\" sizes=\"any\">\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"<?= ROOT_PATH ?>templates/fourcms-favicon.svg\">\n    <link rel=\"apple-touch-icon\" href=\"<?= ROOT_PATH ?>templates/fourcms-apple-touch-icon.png\">\n    <meta name=\"theme-color\" content=\"#172a3d\">\n"
       }
     ]
-  }
+  },
+  "source": "fourcms-admin-functions.php",
+  "replaceInputs": [
+    "7fdd95d4cd420542faeda1d749d7c50e9ffec6ffaa3512ba35d77854c48acb18",
+    "67128f2e7311921206eeb351b7d6b3f9f048501edf503d5539f99901a3abd65f"
+  ]
 }
