@@ -34,7 +34,6 @@
     "dev/patches/category-comment-reference.json": "patch-manifest",
     "dev/patches/category-gallery-title.json": "patch-manifest",
     "dev/patches/category-postcard-reference.json": "patch-manifest",
-    "dev/patches/comment-count-updates.json": "patch-manifest",
     "dev/patches/csrf-empty-session.json": "patch-manifest",
     "dev/patches/fourcms-admin-account-view.php": "suite-component",
     "dev/patches/fourcms-admin-account-view.php.json": "patch-manifest",

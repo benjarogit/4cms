@@ -69,7 +69,10 @@ def allowed_path(path):
         return True
     if path in REQUIRED or path in BROWSER_FILES or path in MIGRATION_FILES:
         return True
-    return re.fullmatch(r"dev/patches/[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:json|php|js|css|html|txt)", path) is not None
+    return re.fullmatch(
+        r"dev/patches/[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:json|php|js|css|html|txt|svg|ico|png|webmanifest)",
+        path,
+    ) is not None
 
 
 def read_blobs(ids):
