@@ -129,6 +129,9 @@ def check_documentation(files, tree):
             if url.scheme or url.netloc or not url.path:
                 continue
             path = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path)))
+            # Private evidence stays outside the distribution; project records link it explicitly.
+            if path.startswith("../.local/evidence/") or path.startswith(".local/evidence/"):
+                continue
             if path not in files and not (path in PROJECT_LINKS.get(name, ()) and path in tree):
                 raise ValueError(f"Documentation link outside the local package: {name} -> {target}")
 
