@@ -486,13 +486,6 @@ function fourcmsCategoryList(array $rows, array $children, ?array $flash, int $a
                 data-matches="<?= $escape($labels['matches']) ?>" data-empty="<?= $escape($labels['no_matches']) ?>"></p>
             <p class="fourcms-sort-note" id="fourcms-sort-note" hidden><?= $escape($labels['move_note']) ?></p>
             <div class="fourcms-category-list">
-                <div class="fourcms-category-columns" aria-hidden="true">
-                    <span class="fourcms-category-column-handle"></span>
-                    <span class="fourcms-category-column-main"><?= $escape($labels['column_category']) ?></span>
-                    <span class="fourcms-category-column-visibility"><?= $escape($labels['column_visibility']) ?></span>
-                    <span class="fourcms-category-column-media"><?= $escape($labels['column_media']) ?></span>
-                    <span class="fourcms-category-column-actions"></span>
-                </div>
                 <?php fourcmsCategoryRenderTree($children[0] ?? [], $rows, $children, $seen, $labels, 'fourcms-category-tree', $openBranch, inlineReceipt: $inlineReceipt); ?>
                 <?php if (count($seen) < count($rows)): ?>
                     <h2 class="fourcms-category-unlinked h4 mb-0"><?= $escape($labels['unlinked']) ?></h2>
@@ -639,7 +632,7 @@ function fourcmsCategoryRenderTree(
                             aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
                     </div>
                 </div>
-                <div class="fourcms-category-visibility-cell">
+                <div class="fourcms-category-status">
                     <span class="fourcms-category-visibility<?= $visibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>">
                         <span class="visually-hidden"><?= $escape($lang['auth_viewcat']) ?> · </span>
                         <?= $escape($access[$visibility] ?? $labels['view_unknown']) ?>
@@ -647,8 +640,6 @@ function fourcmsCategoryRenderTree(
                             <span class="fourcms-category-inherited"><?= $escape($labels['view_inherited']) ?></span>
                         <?php endif; ?>
                     </span>
-                </div>
-                <div class="fourcms-category-media-cell">
                     <a class="fourcms-category-count" href="<?= fourcmsCategoryHref('images.php?action=findimages' . $query) ?>">
                         <strong><?= $total ?></strong> <span><?= $escape($lang[$total === 1 ? 'image' : 'images']) ?></span>
                         <span class="visually-hidden"> · <?= $escape($name) ?> #<?= $id ?></span>
