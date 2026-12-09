@@ -230,6 +230,9 @@ function enableBranch(item, branch, onChange) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "fourcms-branch-toggle";
+    // Use the same stroked 20px icon language as the status glyphs instead of a
+    // CSS border triangle, so the disclosure reads as one control among peers.
+    button.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>';
     branch.id = item.id + "-branch";
     button.setAttribute("aria-controls", branch.id);
     const label = summary.dataset.branchLabel;
@@ -658,8 +661,12 @@ function enableCategoryOrdering(container) {
                 event.dataTransfer.setData("application/x-fourcms-category", item.dataset.categoryId);
             });
             row.addEventListener("dragend", finishDrag);
-            const rail = row.querySelector(":scope > .fourcms-category-leading");
-            if (rail) rail.append(grip);
+            // The handle sits with the trailing controls like WoltLab's sortable
+            // list, so the left edge stays free for the hierarchy and the
+            // disclosure. The menu keeps the far-right position.
+            const side = row.querySelector(":scope > .fourcms-category-side");
+            const menu = side?.querySelector(":scope > .fourcms-category-menu");
+            if (side) side.insertBefore(grip, menu ?? null);
             else row.insertBefore(grip, row.querySelector(".fourcms-category-info"));
         }
     }

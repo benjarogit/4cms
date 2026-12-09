@@ -6,6 +6,20 @@ This log records changes to the 4cms suite for separately acquired 4images 1.11.
 
 ## Unreleased
 
+### Read category depth left to right and switch plain visibility quickly
+
+The previous row still made a parent look like a child: the injected disclosure sat in the leading slot together with the drag handle, so a chevron occupied the same place as a child's indent. The row now follows WoltLab's node-tree reading order. A fixed 44 px leading slot holds only the disclosure, so a top-level parent and a top-level leaf start their title at the same x; depth is expressed by the child indent and its guide line alone. The trailing group carries the quick visibility switch, the media counts, the 44 px drag handle and the 44 px row menu. The chevron is a stroked SVG on the same 20 px grid as the other row icons and keeps a 44 px target.
+
+Categories whose own rule is plain public or admin-only can now be switched directly in the list. The switch posts through the existing locked update path with CSRF, POST-only and target-revision checks and writes `auth_viewcat`; it never flattens a group or signed-in rule, and inherited restrictions keep the static lock with the inherited wording. The accessible name names the category and the current level. A real active/disabled flag independent of permissions is not introduced.
+
+Every ACP card header now uses one quiet treatment: a transparent surface with a 3 px accent bar, a hairline rule and a 17 px/660 title. This replaces the per-card tint from the first editor pass and the 15 px/650 variant recorded earlier in this section. Jodit uses one shared palette for its container, toolbar, workplace, placeholder and status bar in light and dark, so the editor no longer shows its own grey dark theme inside the ACP.
+
+Reference basis: WoltLab Core 6.3 `categoryList.tpl` keeps the title left with the object toggle and row actions right, `categoryAdd.tpl` groups general, position and permissions, and `nodeTreeView.scss` uses indentation, a leading handle and trailing buttons. The live 6.3 ACP still refused the connection; no live WoltLab save is claimed.
+
+Validation: `dev/tests/category_filter.py` passed on PHP 8.4.28, 8.5.13 and 8.6.0 (30 checks per runtime), including inherited visibility, filtered child counts, script-free rendering and invalid visibility. `dev/tests/category-handle-browser.cjs` passed in Chromium and Firefox at 320 px German and 1440 px English, now also asserting the switch's accessible name, label, target value, minimum size, viewport fit, control non-overlap and no horizontal overflow. The normal ACP route was rendered in Chromium in light and dark: rows stay 52 px, the leading slot is 44 px, titles start at 353/391/430 px for depths 1/2/3, and the trailing controls keep their order. A live toggle on category 4 moved public → administrators only → public with a receipt each time and returned `auth_viewcat` to 0; all other categories were unchanged. Evidence: `.local/evidence/category-admin-consistency-2026-12-08/`.
+
+Upgrade impact: none; category view, controller, CSS, JavaScript, shared ACP stylesheet, regression tests and documentation change. No schema, category, ordering, permission or gallery data changes. Owner acceptance, a manual screen-reader pass and the global editor profiles remain open.
+
 ### Finish the category toolbar and editor and unify every ACP card header
 
 The category list and editor now share one visual language. The filter toolbar is a single row of 40 px controls: a search field with its icon, a scope select, a 40 px icon-only reset and one segmented expand/collapse group. Visibility is an icon only, with a distinct shape and colour per level (public, registered, group, administration), a tooltip and the full wording in the accessible name; inherited restrictions remain part of that name. Media status reads as icon plus number; inactive and pending states share the same geometry and keep their links. Text labels remain only for assistive technology, so the row stays quiet.

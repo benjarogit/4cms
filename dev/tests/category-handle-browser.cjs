@@ -54,7 +54,7 @@ async function check(engine) {
                     const children = [...element.children];
                     const content = element.getBoundingClientRect();
                     const rail = element.querySelector(".fourcms-category-leading");
-                    const handle = rail.querySelector(".fourcms-sort-handle").getBoundingClientRect();
+                    const handle = element.querySelector(".fourcms-category-side .fourcms-sort-handle").getBoundingClientRect();
                     const info = element.querySelector(".fourcms-category-info").getBoundingClientRect();
                     const side = element.querySelector(".fourcms-category-side");
                     const menu = side.querySelector(".fourcms-category-menu").getBoundingClientRect();
@@ -62,21 +62,47 @@ async function check(engine) {
                         < children.indexOf(element.querySelector(".fourcms-category-info"))
                         && children.indexOf(element.querySelector(".fourcms-category-info"))
                         < children.indexOf(side)
-                        && rail.contains(element.querySelector(".fourcms-sort-handle"))
+                        && side.contains(element.querySelector(".fourcms-sort-handle"))
                         && side.lastElementChild.classList.contains("fourcms-category-menu")
-                        && content.left <= handle.left && handle.left < info.left && info.left < menu.left;
-                }), true, "The drag handle, category information and trailing action rail are not ordered from left to right.");
+                        && content.left <= info.left && info.left < handle.left && handle.left < menu.left;
+                }), true, "The disclosure, category information and trailing action rail are not ordered from left to right.");
                 assert.equal(await row.evaluate(element => {
                     const x = selector => element.querySelector(selector).getBoundingClientRect().x;
-                    return x(".fourcms-sort-handle") < x(".fourcms-category-info")
-                        && x(".fourcms-category-info") < x(".fourcms-category-menu");
-                }), true, "The visible handle, category information and row menu are not in the expected visual order.");
+                    return x(".fourcms-category-info") < x(".fourcms-sort-handle")
+                        && x(".fourcms-sort-handle") < x(".fourcms-category-menu");
+                }), true, "The category information, drag handle and row menu are not in the expected visual order.");
                 assert.equal(await row.evaluate(element => {
                     const children = [...element.children];
                     const rail = element.querySelector(".fourcms-category-leading");
+                    const side = element.querySelector(".fourcms-category-side");
                     return children.indexOf(rail) < children.indexOf(element.querySelector(".fourcms-category-info"))
-                        && rail.contains(element.querySelector(".fourcms-sort-handle"));
-                }), true, "The drag handle is not placed before the category information.");
+                        && children.indexOf(element.querySelector(".fourcms-category-info")) < children.indexOf(side)
+                        && side.contains(element.querySelector(".fourcms-sort-handle"));
+                }), true, "The drag handle is not placed with the trailing row actions.");
+
+                assert((await page.locator(".fourcms-category-switch input[role=switch]").count()) > 0,
+                    "The quick visibility switch is missing from plain categories.");
+                const switchState = await page.evaluate(() => {
+                    return [...document.querySelectorAll(".fourcms-category-switch")].map(form => {
+                        const input = form.querySelector("input[role=switch]");
+                        const hidden = form.querySelector("input[name=visible]");
+                        return {
+                            named: Boolean((input.getAttribute("aria-label") || "").trim()),
+                            labelled: Boolean(form.querySelector("label[for='" + input.id + "']")),
+                            consistent: (input.checked ? "0" : "1") === hidden.value,
+                            width: input.getBoundingClientRect().width,
+                            height: input.getBoundingClientRect().height,
+                            right: input.getBoundingClientRect().right,
+                            viewport: window.innerWidth,
+                        };
+                    });
+                });
+                assert(switchState.every(item => item.named && item.labelled && item.consistent),
+                    "A quick visibility switch lacks an accessible name, a label or a matching target value.");
+                assert(switchState.every(item => item.width >= 24 && item.height >= 18 && item.right <= item.viewport),
+                    "A quick visibility switch is too small or leaves the viewport.");
+                assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true,
+                    "The category list overflows horizontally.");
 
                 const controlOverlaps = await page.evaluate(() => {
                     const hit = (a, b) => a && b
@@ -88,10 +114,13 @@ async function check(engine) {
                             const handle = row.querySelector(".fourcms-sort-handle")?.getBoundingClientRect();
                             const info = row.querySelector(".fourcms-category-info")?.getBoundingClientRect();
                             const side = row.querySelector(".fourcms-category-side")?.getBoundingClientRect();
+                            const quick = row.querySelector(".fourcms-category-switch")?.getBoundingClientRect();
                             const found = [];
                             if (hit(toggle, handle)) found.push(id + ":toggle/handle");
                             if (hit(handle, info)) found.push(id + ":handle/info");
                             if (hit(info, side)) found.push(id + ":info/side");
+                            if (hit(quick, handle)) found.push(id + ":switch/handle");
+                            if (hit(quick, info)) found.push(id + ":switch/info");
                             return found;
                         });
                 });

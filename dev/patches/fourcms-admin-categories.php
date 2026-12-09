@@ -32,6 +32,7 @@ function fourcmsCategoryCopy(): array
             'uncertain' => 'Die Änderung konnte nicht vollständig geprüft werden. Prüfe Datenbank und Medien vor einem neuen Versuch.',
             'created' => 'Kategorie angelegt.', 'updated' => 'Kategorie gespeichert.',
             'ordered' => 'Reihenfolge gespeichert.', 'moved' => 'Kategorie verschoben.', 'unchanged' => 'Die Position blieb unverändert.',
+            'toggled' => 'Sichtbarkeit aktualisiert.',
             'invalid_move' => 'Wähle eine gültige Oberkategorie und Position.',
             'deleted' => 'Kategorie und zugehörige Inhalte gelöscht.',
             'cleanup' => 'Die Datensätze wurden gelöscht. Prüfe die für die Löschung bereitgestellten Medienordner.',
@@ -51,6 +52,7 @@ function fourcmsCategoryCopy(): array
             'uncertain' => 'No se pudo verificar el cambio. Comprueba la base de datos y los archivos antes de reintentar.',
             'created' => 'Categoría creada.', 'updated' => 'Categoría guardada.',
             'ordered' => 'Orden guardado.', 'moved' => 'Categoría movida.', 'unchanged' => 'La posición no ha cambiado.',
+            'toggled' => 'Visibilidad actualizada.',
             'invalid_move' => 'Elige una categoría superior y una posición válidas.',
             'deleted' => 'Categoría y contenido asociado eliminados.',
             'cleanup' => 'Se eliminaron los registros. Comprueba las carpetas de archivos preparadas para su eliminación.',
@@ -70,6 +72,7 @@ function fourcmsCategoryCopy(): array
             'uncertain' => 'The change could not be fully verified. Check the database and media before retrying.',
             'created' => 'Category created.', 'updated' => 'Category saved.',
             'ordered' => 'Order saved.', 'moved' => 'Category moved.', 'unchanged' => 'The position stayed the same.',
+            'toggled' => 'Visibility updated.',
             'invalid_move' => 'Choose a valid parent category and position.',
             'deleted' => 'Category and associated content deleted.',
             'cleanup' => 'The records were deleted. Check the media directories staged for deletion.',
@@ -103,9 +106,9 @@ function fourcmsCategoryHeader(?string $title = null, array $parents = [], int $
         'title' => $title,
         'parents' => [[$lang['nav_categories_edit'], fourcmsCategoryOutlineRoute($returnId)], ...$parents],
     ];
-    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=42d186f5e748">'
+    show_admin_header('<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-categories.css?v=02a29b3ba6af">'
         . '<link rel="stylesheet" href="' . ROOT_PATH . 'admin/fourcms-admin-snackbar.css?v=a6af5c0c097f">'
-        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=8841b3f00c59"></script>', $page);
+        . '<script defer src="' . ROOT_PATH . 'admin/fourcms-admin-categories.js?v=e884a558085e"></script>', $page);
 }
 
 function fourcmsCategoryToken(): void
@@ -637,7 +640,7 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
     if (!$site_db->connection instanceof mysqli) {
         fourcmsCategoryFail('busy', 503);
     }
-    $write = in_array($action, ['savecat', 'updatecat', 'ordercat', 'deletecat'], true);
+    $write = in_array($action, ['savecat', 'updatecat', 'ordercat', 'deletecat', 'togglecat'], true);
     if ($write && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
         header('Allow: POST');
         fourcmsCategoryFail('method', 405);
@@ -646,7 +649,7 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
         fourcmsCategoryFail('csrf', 403);
     }
     $id = fourcmsCategoryId(($write ? $rawPost : $_GET)['cat_id'] ?? null);
-    if (in_array($action, ['editcat', 'updatecat', 'ordercat', 'removecat', 'deletecat'], true) && $id === null) {
+    if (in_array($action, ['editcat', 'updatecat', 'ordercat', 'removecat', 'deletecat', 'togglecat'], true) && $id === null) {
         fourcmsCategoryFail('missing', 404);
     }
 
@@ -669,6 +672,25 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
                 }
                 if ($action === 'deletecat') {
                     return [fourcmsCategoryDelete($children, $id, $rawPost['category_revision'] ?? null)];
+                }
+                if ($action === 'togglecat') {
+                    $levels = fourcmsCategoryViewLevels($rows);
+                    $local = (int) $rows[$id]['auth_viewcat'];
+                    $visible = $rawPost['visible'] ?? null;
+                    if (!in_array($visible, ['0', '1'], true)
+                        || !in_array($local, [AUTH_ALL, AUTH_ADMIN], true)
+                        || (int) ($levels[$id] ?? -1) !== $local) {
+                        return ['invalid'];
+                    }
+                    if (($rawPost['target_revision'] ?? null) !== fourcmsCategoryTargetRevision($rows, $children, $id)) {
+                        return ['order_changed'];
+                    }
+                    $next = $visible === '1' ? AUTH_ALL : AUTH_ADMIN;
+                    if ($next === $local) {
+                        return ['unchanged'];
+                    }
+                    fourcmsCategoryUpdateRow($id, ['auth_viewcat' => $next]);
+                    return ['toggled'];
                 }
                 $editing = $action === 'updatecat';
                 [$values, $errors, $siblings] = fourcmsCategoryValues($rawPost, $rows, $children, $editing ? $id : 0);
@@ -729,7 +751,7 @@ function fourcmsCategoryDispatch(string $action, array $rawPost): never
         }
         $record = match ($code) {
             'created' => $result[0],
-            'updated', 'ordered', 'moved', 'unchanged' => $id,
+            'updated', 'ordered', 'moved', 'unchanged', 'toggled' => $id,
             default => null,
         };
         fourcmsCategoryRedirect($code, $record);

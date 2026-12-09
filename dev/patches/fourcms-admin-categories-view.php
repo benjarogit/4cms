@@ -33,6 +33,8 @@ function fourcmsCategoryViewLabels(): array
             'view_parent' => 'Oberkategorie bearbeiten (neuer Tab)',
             'view_edit_rule' => 'Sichtbarkeitsregel ändern',
             'view_hint' => 'Die Sichtbarkeit gilt für die Kategorie. Für Bilder und Downloads gelten die jeweiligen Zugriffsrechte.',
+            'toggle_public' => 'Öffentlich sichtbar', 'toggle_admin' => 'Nur Administration',
+            'toggle_switch' => 'Sichtbarkeit schnell umschalten',
             'inactive' => 'Inaktiv',
             'awaiting' => 'Zur Freigabe',
             'keep_access' => 'Gespeicherten Sonderwert beibehalten', 'choose_access' => 'Berechtigung auswählen',
@@ -111,6 +113,8 @@ function fourcmsCategoryViewLabels(): array
             'view_parent' => 'Editar categoría superior (nueva pestaña)',
             'view_edit_rule' => 'Cambiar la regla de visibilidad',
             'view_hint' => 'La visibilidad corresponde a la categoría. Las imágenes y descargas tienen sus propios permisos.',
+            'toggle_public' => 'Visible al público', 'toggle_admin' => 'Solo administración',
+            'toggle_switch' => 'Cambiar la visibilidad rápidamente',
             'inactive' => 'Inactivas',
             'awaiting' => 'Por revisar',
             'keep_access' => 'Conservar el valor personalizado', 'choose_access' => 'Seleccionar permiso',
@@ -189,6 +193,8 @@ function fourcmsCategoryViewLabels(): array
             'view_parent' => 'Edit parent category (opens in a new tab)',
             'view_edit_rule' => 'Change visibility rule',
             'view_hint' => 'Visibility applies to the category. Images and downloads use their own access rules.',
+            'toggle_public' => 'Publicly visible', 'toggle_admin' => 'Administrators only',
+            'toggle_switch' => 'Quickly switch visibility',
             'inactive' => 'Inactive',
             'awaiting' => 'Awaiting review',
             'keep_access' => 'Keep stored custom value', 'choose_access' => 'Choose permission',
@@ -606,6 +612,14 @@ function fourcmsCategoryRenderTree(
         $inactive = (int) ($row['inactive_images'] ?? 0);
         $pendingCount = (int) ($row['pending_images'] ?? 0);
         $visibility = $row['view_level'];
+        // A quick switch is only safe while the record owns a plain public or
+        // admin-only rule. Group and signed-in rules stay informational so the
+        // switch never flattens a deliberate restriction.
+        $localVisibility = (int) $row['auth_viewcat'];
+        $switchable = $linked && in_array($localVisibility, [AUTH_ALL, AUTH_ADMIN], true)
+            && $localVisibility === (int) $visibility;
+        $switchPublic = $localVisibility === AUTH_ALL;
+        $targetRevision = $linked ? fourcmsCategoryTargetRevision($rows, $children, $id) : null;
         $showReceipt = ($inlineReceipt['record'] ?? null) === $id;
         $states = array_keys(array_filter([
             'without' => !$total && !$pendingCount,
@@ -614,10 +628,10 @@ function fourcmsCategoryRenderTree(
             'restricted' => $visibility !== AUTH_ALL,
         ]));
         ?>
-        <li data-category-id="<?= $id ?>" data-category-states="<?= implode(' ', $states) ?>" id="category-<?= $id ?>" tabindex="-1"<?php if ($showReceipt): ?>
+        <li class="fourcms-category-<?= $branch !== [] ? 'parent' : 'leaf' ?>" data-category-id="<?= $id ?>" data-category-states="<?= implode(' ', $states) ?>" id="category-<?= $id ?>" tabindex="-1"<?php if ($showReceipt): ?>
             data-category-placement-result aria-labelledby="category-name-<?= $id ?>" aria-describedby="category-result"<?php endif; ?><?php if ($linked): ?>
             data-view-rule="<?= (int) $row['auth_viewcat'] ?>" data-view-level="<?= $visibility ?>"
-            data-target-revision="<?= fourcmsCategoryTargetRevision($rows, $children, $id) ?>"<?php endif; ?>>
+            data-target-revision="<?= $targetRevision ?>"<?php endif; ?>>
             <div class="fourcms-category-row">
                 <div class="fourcms-category-leading"></div>
                 <div class="fourcms-category-info">
@@ -641,35 +655,56 @@ function fourcmsCategoryRenderTree(
                         $visibilityTitle = $labels['column_visibility'] . ': ' . ($access[$visibility] ?? $labels['view_unknown'])
                             . ($visibilityInherited ? ' · ' . $labels['view_inherited'] : '');
                         ?>
+                        <?php if (!$switchable): ?>
                         <span class="fourcms-category-visibility fourcms-category-visibility-icon<?= $visibility !== AUTH_ALL ? ' fourcms-category-restricted' : '' ?>"
                             data-visibility="<?= $visibilityKind ?>" title="<?= $escape($visibilityTitle) ?>">
                             <?php if ($visibilityKind === 'public'): ?>
-                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.8 10s2.8-4.8 8.2-4.8 8.2 4.8 8.2 4.8-2.8 4.8-8.2 4.8S1.8 10 1.8 10Z"/><circle cx="10" cy="10" r="2.1"/></svg>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 10s2.8-4.8 8.2-4.8 8.2 4.8 8.2 4.8-2.8 4.8-8.2 4.8S1.8 10 1.8 10Z"/><circle cx="10" cy="10" r="2.1"/></svg>
                             <?php elseif ($visibilityKind === 'admin'): ?>
-                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="8" width="13" height="9" rx="1.8"/><path d="M6.5 8V5.8a3.5 3.5 0 0 1 7 0V8"/></svg>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="13" height="9" rx="1.8"/><path d="M6.5 8V5.8a3.5 3.5 0 0 1 7 0V8"/></svg>
                             <?php elseif ($visibilityKind === 'group'): ?>
-                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><path d="M2.5 16v-1.2a4.5 4.5 0 0 1 9 0V16m2-7.5a2.3 2.3 0 1 0 0-4.6M14 11a4.1 4.1 0 0 1 3.5 4v1"/></svg>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.5"/><path d="M2.5 16v-1.2a4.5 4.5 0 0 1 9 0V16m2-7.5a2.3 2.3 0 1 0 0-4.6M14 11a4.1 4.1 0 0 1 3.5 4v1"/></svg>
                             <?php else: ?>
-                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 17v-1.4a6 6 0 0 1 12 0V17"/></svg>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 17v-1.4a6 6 0 0 1 12 0V17"/></svg>
                             <?php endif; ?>
                             <span class="visually-hidden"><?= $escape($visibilityTitle) ?></span>
                         </span>
+                        <?php endif; ?>
                     </div>
                     <button type="button" class="btn btn-sm fourcms-category-locate" hidden
                         aria-label="<?= $escape($labels['show'] . ': ' . $name . ' (#' . $id . ')') ?>"><?= $escape($labels['show']) ?></button>
                 </div>
                 <div class="fourcms-category-side">
+                    <?php if ($switchable): ?>
+                        <?php $switchTitle = $labels['toggle_switch'] . ': ' . $name . ' · '
+                            . ($switchPublic ? $labels['toggle_public'] : $labels['toggle_admin']); ?>
+                        <form class="fourcms-category-switch" method="post" action="<?= fourcmsCategoryHref('categories.php?action=togglecat') ?>">
+                            <?php fourcmsCategoryToken(); ?>
+                            <input type="hidden" name="cat_id" value="<?= $id ?>">
+                            <input type="hidden" name="visible" value="<?= $switchPublic ? '0' : '1' ?>">
+                            <?php if ($targetRevision !== null): ?>
+                                <input type="hidden" name="target_revision" value="<?= $escape($targetRevision) ?>">
+                            <?php endif; ?>
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input m-0" type="checkbox" role="switch" id="category-visible-<?= $id ?>"
+                                    <?= $switchPublic ? 'checked' : '' ?> aria-label="<?= $escape($switchTitle) ?>" title="<?= $escape($switchTitle) ?>"
+                                    onchange="this.form.submit()">
+                                <label class="visually-hidden" for="category-visible-<?= $id ?>"><?= $escape($switchTitle) ?></label>
+                            </div>
+                            <noscript><button class="btn btn-sm" type="submit"><?= $escape($lang['save_changes']) ?></button></noscript>
+                        </form>
+                    <?php endif; ?>
                     <div class="fourcms-category-media-cell">
                         <a class="fourcms-category-count" href="<?= fourcmsCategoryHref('images.php?action=findimages' . $query) ?>"
                             title="<?= $total ?> <?= $escape($lang[$total === 1 ? 'image' : 'images']) ?>">
-                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="1.8"/><circle cx="7" cy="8" r="1.35"/><path d="m4.5 14 4-4 2.5 2 2-1.7L16 13v2H4.5Z"/></svg>
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="1.8"/><circle cx="7" cy="8" r="1.35"/><path d="m4.5 14 4-4 2.5 2 2-1.7L16 13v2H4.5Z"/></svg>
                             <strong><?= $total ?></strong>
                             <span class="visually-hidden"> <?= $escape($lang[$total === 1 ? 'image' : 'images']) ?> · <?= $escape($name) ?> #<?= $id ?></span>
                         </a>
                         <?php if ($inactive): ?>
                             <span class="fourcms-category-state fourcms-category-inactive"
                                 title="<?= $inactive ?> <?= $escape($labels['inactive']) ?>">
-                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M2 10s2.8-4.8 8-4.8a8.6 8.6 0 0 1 5 1.6M18 10s-2.8 4.8-8 4.8a8.6 8.6 0 0 1-5-1.6M3 3l14 14"/></svg>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="1.8"/><circle cx="7" cy="8" r="1.35"/><path d="M3.6 16.4 16.4 3.6"/></svg>
                                 <strong><?= $inactive ?></strong>
                                 <span class="visually-hidden"> <?= $escape($labels['inactive']) ?> · <?= $escape($name) ?> #<?= $id ?></span>
                             </span>
@@ -677,7 +712,7 @@ function fourcmsCategoryRenderTree(
                         <?php if ($pendingCount): ?>
                             <a class="fourcms-category-state fourcms-category-pending" href="<?= fourcmsCategoryHref('validateimages.php?action=validateimages' . $query) ?>"
                                 title="<?= $pendingCount ?> <?= $escape($labels['awaiting']) ?>">
-                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 5.8V10l2.8 1.8"/></svg>
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 5.8V10l2.8 1.8"/></svg>
                                 <strong><?= $pendingCount ?></strong>
                                 <span class="visually-hidden"> <?= $escape($labels['awaiting']) ?> · <?= $escape($name) ?> #<?= $id ?></span>
                             </a>

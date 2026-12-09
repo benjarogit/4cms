@@ -342,8 +342,8 @@
 }
 
 .fourcms-categories .fourcms-category-children {
-    margin-inline-start: clamp(.375rem, 1.4vw, 1.25rem);
-    padding-inline-start: clamp(.25rem, .8vw, .75rem);
+    margin-inline-start: clamp(.5rem, 1.6vw, 1.5rem);
+    padding-inline-start: clamp(.75rem, 1.4vw, 1.25rem);
     border-inline-start: 1px solid var(--tblr-border-color);
 }
 
@@ -389,22 +389,10 @@
     font-size: .8125rem;
 }
 
-/* The description uses the same rich-text editor as the Pages module. */
+/* The description uses the same rich-text editor as the Pages module; the
+   palette itself lives in the shared ACP stylesheet. */
 .fourcms-categories .fourcms-category-form .jodit-container {
-    border-color: var(--tblr-border-color);
-    border-radius: var(--tblr-border-radius);
-    background: var(--tblr-bg-surface);
     width: 100%;
-}
-
-.fourcms-categories .fourcms-category-form .jodit-container:focus-within {
-    outline: 2px solid var(--tblr-primary);
-    outline-offset: 2px;
-}
-
-.fourcms-categories .fourcms-category-form .jodit-wysiwyg {
-    font: inherit;
-    color: var(--tblr-body-color);
 }
 
 .fourcms-categories .fourcms-category-form .jodit-wysiwyg ul,
@@ -724,21 +712,28 @@
     cursor: pointer;
 }
 
-.fourcms-branch-toggle::before {
-    content: "";
-    width: .48rem;
-    height: .48rem;
-    border-right: 2px solid;
-    border-bottom: 2px solid;
-    transform: rotate(-45deg);
+.fourcms-branch-toggle svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    transition: transform .15s ease;
 }
 
-.fourcms-branch-toggle:dir(rtl)::before {
-    transform: rotate(135deg);
+.fourcms-branch-toggle:dir(rtl) svg {
+    transform: rotate(180deg);
 }
 
-.fourcms-branch-toggle[aria-expanded="true"]::before {
-    transform: translateY(-.1rem) rotate(45deg);
+.fourcms-branch-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+}
+
+.fourcms-branch-toggle[aria-expanded="true"]:dir(rtl) svg {
+    transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fourcms-branch-toggle svg {
+        transition: none;
+    }
 }
 
 .fourcms-categories .fourcms-category-row:is(:hover, :focus-within) {
@@ -1168,7 +1163,7 @@ li[data-category-id][data-dragging] > .fourcms-category-row {
     background: color-mix(in srgb, var(--fourcms-nav-indicator) 9%, var(--fourcms-acp-surface));
 }
 
-li[data-category-id][data-dragging] > .fourcms-category-row > .fourcms-category-leading > .fourcms-sort-handle {
+li[data-category-id][data-dragging] > .fourcms-category-row > .fourcms-category-side > .fourcms-sort-handle {
     cursor: grabbing;
 }
 
@@ -1381,28 +1376,31 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
     padding: .25rem .5rem .25rem .25rem;
 }
 
+/* The leading column carries only the disclosure. A leaf reserves the same
+   width, so a title starts at a stable depth and the branch arrow sits exactly
+   where a child would expect its own control. Drag and row actions stay on the
+   trailing side, like WoltLab's sortable lists. */
 .fourcms-categories .fourcms-category-leading {
     grid-column: 1;
     grid-row: 1;
     display: flex;
     align-items: center;
-    gap: .125rem;
+    justify-content: center;
+    min-inline-size: 2.75rem;
 }
 
-.fourcms-categories .fourcms-category-leading:empty {
-    display: none;
-}
-
-.fourcms-categories .fourcms-category-leading > :is(.fourcms-branch-toggle, .fourcms-sort-handle) {
+.fourcms-categories .fourcms-category-leading > .fourcms-branch-toggle {
     flex: none;
     width: 2.75rem;
     min-height: 2.75rem;
     padding: 0;
 }
 
-.fourcms-categories .fourcms-category-row > .fourcms-category-leading > .fourcms-sort-handle {
-    grid-column: auto;
-    grid-row: auto;
+.fourcms-categories .fourcms-category-side > .fourcms-sort-handle {
+    flex: none;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
 }
 
 .fourcms-categories .fourcms-category-info {
@@ -1469,8 +1467,8 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 
 .fourcms-categories .fourcms-category-visibility svg,
 .fourcms-categories .fourcms-category-media-cell svg {
-    width: .9375rem;
-    height: .9375rem;
+    width: 1rem;
+    height: 1rem;
     flex: none;
 }
 
@@ -1494,6 +1492,35 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
     grid-row: 1;
     gap: .5rem;
     min-width: 0;
+}
+
+/* The quick visibility switch replaces the static eye/lock for plain public
+   and admin-only rows; restricted rows keep their informative icon. */
+.fourcms-categories .fourcms-category-switch {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: .25rem;
+    margin: 0;
+}
+
+.fourcms-categories .fourcms-category-switch .form-check {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.fourcms-categories .fourcms-category-switch .form-check-input {
+    flex: none;
+    width: 1.875rem;
+    height: 1.125rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.fourcms-categories .fourcms-category-switch .form-check-input:focus-visible {
+    outline: 2px solid var(--tblr-primary);
+    outline-offset: 3px;
 }
 
 .fourcms-categories .fourcms-category-media-cell {
@@ -1604,12 +1631,12 @@ li[data-category-id][data-insert="inside"] > .fourcms-category-row {
 
 .fourcms-categories .fourcms-category-side > .fourcms-category-menu {
     flex: none;
-    width: 2.5rem;
+    width: 2.75rem;
 }
 
 .fourcms-categories .fourcms-category-side > .fourcms-category-menu > summary {
     width: 100%;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0;
 }
 

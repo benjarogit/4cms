@@ -14,7 +14,7 @@ const ROOT_PATH = './';
 require 'fourcms-category-policy.php';
 require 'fourcms-admin-categories-view.php';
 $config = ['language_dir' => 'deutsch'];
-$keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add nav_categories_edit nav_images_add no_categories image images auth_viewcat add_subcategory delete sub_categories');
+$keys = explode(' ', 'all userlevel_registered private userlevel_admin nav_categories_add nav_categories_edit nav_images_add no_categories image images auth_viewcat add_subcategory delete sub_categories save_changes');
 $lang = array_combine($keys, $keys);
 function fourcmsAdminEscape($text) { return htmlspecialchars($text); }
 function fourcmsAdminLabels() { return ['de', 'Deutsch']; }

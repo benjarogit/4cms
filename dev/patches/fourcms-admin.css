@@ -465,24 +465,82 @@
     margin-block-end: 1.5rem;
 }
 
-/* One header treatment for every administration card: a quiet tint, a hairline
-   rule and a compact title. Modules keep their own body spacing but never
-   recolour an individual header, so lists, editors and dialogs stay siblings. */
+/* One header treatment for every administration card, modelled on WoltLab's
+   section titles: a quiet surface, a hairline rule, a clear title and one
+   accent bar. Modules keep their own body spacing but never recolour an
+   individual header, so lists, editors and dialogs stay siblings. */
 .fourcms-acp .card > .card-header {
-    padding: .75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    padding: .875rem 1rem;
     border-block-end: 1px solid var(--fourcms-acp-rule);
-    border-start-start-radius: var(--tblr-border-radius);
-    border-start-end-radius: var(--tblr-border-radius);
-    background: color-mix(in oklab, var(--fourcms-acp-action) 7%, var(--fourcms-acp-surface));
+    background: transparent;
+}
+
+.fourcms-acp .card > .card-header::before {
+    content: "";
+    flex: none;
+    inline-size: .1875rem;
+    block-size: 1.125rem;
+    border-radius: 999px;
+    background: var(--fourcms-acp-action);
 }
 
 .fourcms-acp .card > .card-header :is(.card-title, > h2, > h3) {
     margin: 0;
-    color: var(--fourcms-nav-ink);
-    font-size: .9375rem;
-    font-weight: 650;
-    letter-spacing: .005em;
+    color: var(--tblr-body-color);
+    font-size: 1.0625rem;
+    font-weight: 660;
+    letter-spacing: .002em;
     text-transform: none;
+}
+
+/* Jodit ships its own grey dark theme with later, equally weighted rules.
+   Qualifying the container with `.jodit` and the toolbar with `:not(:empty)`
+   keeps the editor, its toolbar and placeholder on the same surfaces and inks
+   as every other ACP field in both modes. */
+.fourcms-acp .jodit-container.jodit {
+    border-color: var(--fourcms-acp-rule);
+    border-radius: var(--tblr-border-radius);
+    background: light-dark(var(--tblr-bg-forms), var(--fourcms-acp-canvas));
+    color: var(--tblr-body-color);
+}
+
+.fourcms-acp .jodit-container.jodit .jodit-workplace,
+.fourcms-acp .jodit-container.jodit .jodit-wysiwyg {
+    background-color: transparent;
+    color: var(--tblr-body-color);
+}
+
+.fourcms-acp .jodit-container.jodit .jodit-toolbar__box:not(:empty) {
+    background: var(--fourcms-acp-hover);
+    border-block-end: 1px solid var(--fourcms-acp-rule);
+}
+
+.fourcms-acp .jodit-container.jodit .jodit-toolbar-button__button {
+    border-radius: var(--tblr-border-radius);
+    color: var(--fourcms-nav-muted);
+}
+
+.fourcms-acp .jodit-container.jodit .jodit-toolbar-button__button:hover {
+    background: var(--fourcms-acp-surface);
+    color: var(--fourcms-nav-ink);
+}
+
+.fourcms-acp .jodit-container.jodit .jodit-placeholder {
+    color: var(--fourcms-nav-muted);
+}
+
+.fourcms-acp .jodit-container.jodit .jodit-status-bar {
+    background: transparent;
+    border-block-start: 1px solid var(--fourcms-acp-rule);
+    color: var(--fourcms-nav-muted);
+}
+
+.fourcms-acp .jodit-container.jodit:focus-within {
+    outline: 2px solid var(--fourcms-acp-action);
+    outline-offset: 2px;
 }
 
 .fourcms-acp-trail {

@@ -210,7 +210,7 @@ function show_admin_header($headinsert = "", ?array $fourcmsPage = null) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="<?= ROOT_PATH ?>admin/fourcms-admin.js"></script>
     <link rel="stylesheet" href="<?= ROOT_PATH ?>admin/fourcms-tabler.min.css">
-    <link rel="stylesheet" href="<?= ROOT_PATH ?>admin/fourcms-admin.css?v=a004af2dd928">
+    <link rel="stylesheet" href="<?= ROOT_PATH ?>admin/fourcms-admin.css?v=5bf8b05d1c97">
     <link rel="stylesheet" href="<?= ROOT_PATH ?>templates/fourcms-snackbar.css?v=17cb1b5100ed">
     <script defer src="<?= ROOT_PATH ?>templates/fourcms-snackbar.js?v=075fe8f707aa"></script>
     <?php
